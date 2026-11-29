@@ -26,24 +26,25 @@
     <app:RepeatModeToPathConverter x:Key="RepeatModeToPathConverter" />
     <app:RepeatModeToTooltipConverter x:Key="RepeatModeToTooltipConverter" />
     <!-- Transport Icon Geometries -->
-    <PathGeometry x:Key="PlayGeometry">M8 5.5v13l10-6.5z</PathGeometry>
-    <PathGeometry x:Key="PauseGeometry">M7 5h3v14H7zm7 0h3v14h-3z</PathGeometry>
-    <PathGeometry x:Key="NextGeometry">M6 5l8.5 7L6 19zm10 0h2v14h-2z</PathGeometry>
-    <PathGeometry x:Key="PreviousGeometry">M14 5h-2v14h2zM6 5l8.5 7L6 19z</PathGeometry>
-    <PathGeometry x:Key="ShuffleGeometry">M12 2v6h6v10h-6v-10zM12 22v-6h6v-10h-6zM2 12h20v2H2z</PathGeometry>
-    <PathGeometry x:Key="RepeatGeometry">M12 2v6h6v10h-6v-10zM12 22v-6h6v-10h-6zM2 12h20v2H2z</PathGeometry>
-    <PathGeometry x:Key="MuteGeometry">M16 4h8v2h-8zM4 12h16v2H4zM12 20h4v4h-4z</PathGeometry>
-    <PathGeometry x:Key="VolumeGeometry">M12 12c2.21 0 4-1.79 4-4v-4c0-2.21-1.79-4-4-4s-4 1.79-4 4v4c0 2.21 1.79 4 4 4zM4 12H2v8h16v-8zM4 4v16h16V4z</PathGeometry>
-    <PathGeometry x:Key="QueueGeometry">M12 2L15 5L21 8L24 12L21 16M12 22L15 19L21 16M2 12h20v2H2z</PathGeometry>
-    <PathGeometry x:Key="LyricsGeometry">M4 4h16v2H4zM4 10h16v2H4zM4 16h16v2H4zM4 22h16v2H4z</PathGeometry>
-    <PathGeometry x:Key="LyricsNoteGeometry">M8 7L16 7M8 11L12 11M8 19L16 19M8 23L12 23</PathGeometry>
-    <PathGeometry x:Key="ShuffleOnGeometry">M12 2v6h6v10h-6v-10zM12 22v-6h6v-10h-6zM2 12h20v2H2zM10 2L14 5L18 8</PathGeometry>
-    <PathGeometry x:Key="RepeatOnGeometry">M12 2v6h6v10h-6v-10zM12 22v-6h6v-10h-6zM2 12h20v2H2zM14 2L18 5L22 8</PathGeometry>
-    <PathGeometry x:Key="ShuffleOffGeometry">M12 2v6h6v10h-6v-10zM12 22v-6h6v-10h-6zM2 12h20v2H2zM10 2L14 5L18 8</PathGeometry>
-    <PathGeometry x:Key="RepeatOffGeometry">M12 2v6h6v10h-6v-10zM12 22v-6h6v-10h-6zM2 12h20v2H2zM14 2L18 5L22 8</PathGeometry>
-    <PathGeometry x:Key="NextLargeGeometry">M2 2L10 8L2 14ZM14 2L22 8L14 14Z</PathGeometry>
-    <PathGeometry x:Key="PlayPausePath">M8 5.5v13l10-6.5z</PathGeometry>
-    <PathGeometry x:Key="PlayPausePathLarge">M7 4v16l10-8zM17 4v16l-10-8z</PathGeometry>
+    <PathGeometry x:Key="PlayGeometry">M8 5 L19 12 L8 19 Z</PathGeometry>
+    <PathGeometry x:Key="PauseGeometry">M7 5 H10 V19 H7 Z M14 5 H17 V19 H14 Z</PathGeometry>
+    <PathGeometry x:Key="NextGeometry">M16 5 H18 V19 H16 Z M4 5 L14 12 L4 19 Z</PathGeometry>
+    <PathGeometry x:Key="PreviousGeometry">M6 5 H8 V19 H6 Z M20 5 L10 12 L20 19 Z</PathGeometry>
+    <PathGeometry x:Key="ShuffleGeometry">M4 5 H7 L17 15 H20 V12 L24 16 L20 20 V17 H16 L6 7 H4 Z M16 4 H20 V1 L24 5 L20 9 V6 H17 Z M4 17 H6 L10 13 L12 15 L7 20 H4 Z</PathGeometry>
+    <PathGeometry x:Key="StopGeometry">M5 5 H19 V19 H5 Z</PathGeometry>
+    <PathGeometry x:Key="MuteGeometry">M16 9 L21 14 M21 9 L16 14</PathGeometry>
+    <PathGeometry x:Key="VolumeGeometry">M3 9 V15 H7 L12 19 V5 L7 9 Z</PathGeometry>
+    <PathGeometry x:Key="VolumeWavesGeometry">M16 9 C18 10 18 14 16 15 M18 5 C23 8 23 16 18 19</PathGeometry>
+    <PathGeometry x:Key="QueueGeometry">M4 5 H6 V7 H4 Z M9 5 H21 V7 H9 Z M4 11 H6 V13 H4 Z M9 11 H21 V13 H9 Z M4 17 H6 V19 H4 Z M9 17 H21 V19 H9 Z</PathGeometry>
+    <PathGeometry x:Key="LyricsGeometry">M4 5 H14 V7 H4 Z M4 10 H14 V12 H4 Z M4 15 H11 V17 H4 Z M17 5 V15 A3 3 0 1 0 19 18 V9 H22 V7 H19 V5 Z</PathGeometry>
+    <PathGeometry x:Key="SearchGeometry">M10 3 A7 7 0 1 0 10 17 A7 7 0 0 0 10 3 Z M15 15 L21 21 L19.5 22.5 L13.5 16.5 Z</PathGeometry>
+    <PathGeometry x:Key="ClearGeometry">M6 6 L18 18 M18 6 L6 18</PathGeometry>
+    <PathGeometry x:Key="FolderGeometry">M3 5 H10 L12 7 H21 V19 H3 Z</PathGeometry>
+    <PathGeometry x:Key="LibraryGeometry">M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H20 V20 H14 Z</PathGeometry>
+    <PathGeometry x:Key="TrackGeometry">M12 3 V16 A4 4 0 1 1 10 12 V6 L20 4 V14 A4 4 0 1 1 18 10 V3 Z</PathGeometry>
+    <PathGeometry x:Key="AlbumGeometry">M12 3 A9 9 0 1 0 12 21 A9 9 0 0 0 12 3 Z M12 8 A4 4 0 1 1 12 16 A4 4 0 0 1 12 8 Z</PathGeometry>
+    <PathGeometry x:Key="ArtistsGeometry">M9 11 A3 3 0 1 0 9 5 A3 3 0 0 0 9 11 Z M17 11 A2.5 2.5 0 1 0 17 6 A2.5 2.5 0 0 0 17 11 Z M3 19 C3 15 6 13 9 13 C12 13 15 15 15 19 Z M14 13 C18 12 21 15 21 19 H17 C17 16 16 14 14 13 Z</PathGeometry>
+    <PathGeometry x:Key="PlexGeometry">M12 2 A10 10 0 1 0 12 22 A10 10 0 0 0 12 2 Z M8 7 L14 12 L8 17 L10 12 Z M14 7 L20 12 L14 17 L16 12 Z</PathGeometry>
   </Window.Resources>
 
   <NativeMenu.Menu>
@@ -139,12 +140,43 @@
               </Viewbox>
               <TextBlock FontSize="20" FontWeight="Bold" Text="Auralita" VerticalAlignment="Center" />
             </StackPanel>
-            <TextBox x:Name="SearchBox"
-                     Classes="glass"
-                     PlaceholderText="Filter library &amp; queue..."
-                     Text="{Binding FilterText, Mode=TwoWay}"
-                     Padding="12,8"
-                     CornerRadius="10" />
+            <Grid>
+              <TextBox x:Name="SearchBox"
+                       Classes="glass"
+                       Text="{Binding FilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       Padding="34,8,36,8"
+                       CornerRadius="10" />
+              <TextBlock Margin="34,0,36,0"
+                         VerticalAlignment="Center"
+                         IsHitTestVisible="False"
+                         IsVisible="{Binding FilterText, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Inverse}"
+                         Classes="caption"
+                         Text="Search..." />
+              <Path Width="16" Height="16"
+                    Margin="12,0,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    IsHitTestVisible="False"
+                    Fill="Transparent"
+                    Stroke="{StaticResource TextTertiaryBrush}"
+                    StrokeThickness="1.8"
+                    Data="{StaticResource SearchGeometry}" />
+              <Button Classes="icon"
+                      Width="26"
+                      Height="26"
+                      Margin="0,0,5,0"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Center"
+                      Padding="0"
+                      IsVisible="{Binding FilterText, Converter={StaticResource StringToBoolConverter}}"
+                      ToolTip.Tip="Clear search"
+                      Click="OnClearSearchClick">
+                <Path Width="12" Height="12"
+                      Stroke="{StaticResource TextSecondaryBrush}"
+                      StrokeThickness="2"
+                      Data="{StaticResource ClearGeometry}" />
+              </Button>
+            </Grid>
           </StackPanel>
 
           <!-- Bottom: Status & Actions -->
@@ -157,15 +189,32 @@
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <Border Width="8" Height="8" CornerRadius="4"
                         Background="{Binding PlexConnected, Converter={StaticResource BoolToBrushConverter}, ConverterParameter=Success}"
-                        ToolTip.Tip="Plex Connected" />
-                <TextBlock Classes="caption" Text="Plex Connected" VerticalAlignment="Center" />
+                        ToolTip.Tip="{Binding PlexConnected, Converter={StaticResource BoolToStringConverter}, ConverterParameter=Plex Connected|Plex Not Connected}" />
+                <TextBlock Classes="caption"
+                           Text="{Binding PlexConnected, Converter={StaticResource BoolToStringConverter}, ConverterParameter=Plex Connected|Plex Not Connected}"
+                           VerticalAlignment="Center" />
               </StackPanel>
               <Button Classes="accent" HorizontalAlignment="Stretch"
                       Command="{Binding ConnectPlexCommand}"
-                      Content="Connect Plex" />
+                      ToolTip.Tip="{Binding PlexConnected, Converter={StaticResource BoolToStringConverter}, ConverterParameter=Manage Plex|Connect Plex}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                  <Path Width="16" Height="16" Stretch="Uniform"
+                        Fill="{StaticResource AccentForegroundBrush}"
+                        Data="{StaticResource PlexGeometry}" />
+                  <TextBlock Text="{Binding PlexConnected, Converter={StaticResource BoolToStringConverter}, ConverterParameter=Manage Plex|Connect Plex}"
+                             VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
               <Button Classes="quiet" HorizontalAlignment="Stretch"
                       Command="{Binding AddFilesCommand}"
-                      Content="Open Files" />
+                      ToolTip.Tip="Open local audio files">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                  <Path Width="16" Height="16" Stretch="Uniform"
+                        Fill="{StaticResource TextSecondaryBrush}"
+                        Data="{StaticResource FolderGeometry}" />
+                  <TextBlock Text="Open Files" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
             </StackPanel>
           </Border>
 
@@ -187,8 +236,8 @@
                           CommandParameter="{x:Static vm:SidebarSection.Queue}"
                           ToolTip.Tip="Queue">
                     <StackPanel Orientation="Horizontal" Spacing="12">
-                      <Path Width="20" Height="20" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                            Data="M 3,3 L 12,3 L 12,10 L 3,10 Z M 15,3 L 24,3 L 24,10 L 15,10 Z M 3,13 L 12,13 L 12,20 L 3,20 Z M 15,13 L 24,13 L 24,20 L 15,20 Z" />
+                      <Path Width="18" Height="18" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                            Data="{StaticResource QueueGeometry}" />
                       <TextBlock Text="Queue" VerticalAlignment="Center" />
                     </StackPanel>
                   </Button>
@@ -197,8 +246,8 @@
                           CommandParameter="{x:Static vm:SidebarSection.Tracks}"
                           ToolTip.Tip="Tracks">
                     <StackPanel Orientation="Horizontal" Spacing="12">
-                      <Path Width="20" Height="20" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                            Data="M 12,2 L 22,8 L 22,22 L 12,28 L 2,22 L 2,8 Z M 12,6 L 18,10 L 18,22 L 12,26 L 6,22 L 6,10 Z" />
+                      <Path Width="18" Height="18" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                            Data="{StaticResource TrackGeometry}" />
                       <TextBlock Text="Tracks" VerticalAlignment="Center" />
                     </StackPanel>
                   </Button>
@@ -207,8 +256,8 @@
                           CommandParameter="{x:Static vm:SidebarSection.Albums}"
                           ToolTip.Tip="Albums">
                     <StackPanel Orientation="Horizontal" Spacing="12">
-                      <Path Width="20" Height="20" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                            Data="M 4,4 L 20,4 L 20,24 L 4,24 Z M 6,6 L 18,6 L 18,14 L 6,14 Z" />
+                      <Path Width="18" Height="18" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                            Data="{StaticResource AlbumGeometry}" />
                       <TextBlock Text="Albums" VerticalAlignment="Center" />
                     </StackPanel>
                   </Button>
@@ -217,8 +266,8 @@
                           CommandParameter="{x:Static vm:SidebarSection.Artists}"
                           ToolTip.Tip="Artists">
                     <StackPanel Orientation="Horizontal" Spacing="12">
-                      <Path Width="20" Height="20" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                            Data="M 12,4 C 16.4,4 20,7.6 20,12 C 20,16.4 16.4,20 12,20 C 7.6,20 4,16.4 4,12 C 4,7.6 7.6,4 12,4 Z M 12,2 C 17.5,2 22,6.5 22,12 C 22,17.5 17.5,22 12,22 C 6.5,22 2,17.5 2,12 C 2,6.5 6.5,2 12,2 Z M 12,6 C 9.8,6 8,7.8 8,10 C 8,12.2 9.8,14 12,14 C 14.2,14 16,12.2 16,10 C 16,7.8 14.2,6 12,6 Z" />
+                      <Path Width="18" Height="18" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                            Data="{StaticResource ArtistsGeometry}" />
                       <TextBlock Text="Artists" VerticalAlignment="Center" />
                     </StackPanel>
                   </Button>
@@ -234,8 +283,8 @@
                           CommandParameter="{x:Static vm:SourceFilter.All}"
                           ToolTip.Tip="All Sources">
                     <StackPanel Orientation="Horizontal" Spacing="12">
-                      <Path Width="20" Height="20" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                            Data="M 12,2 L 22,8 L 22,22 L 12,28 L 2,22 L 2,8 Z M 12,6 L 18,10 L 18,22 L 12,26 L 6,22 L 6,10 Z" />
+                      <Path Width="18" Height="18" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                            Data="{StaticResource LibraryGeometry}" />
                       <TextBlock Text="All Sources" VerticalAlignment="Center" />
                     </StackPanel>
                   </Button>
@@ -244,8 +293,8 @@
                           CommandParameter="{x:Static vm:SourceFilter.Plex}"
                           ToolTip.Tip="Plex">
                     <StackPanel Orientation="Horizontal" Spacing="12">
-                      <Path Width="20" Height="20" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                            Data="M 12,2 C 6.5,2 2,6.5 2,12 C 2,17.5 6.5,22 12,22 C 17.5,22 22,17.5 22,12 C 22,6.5 17.5,2 12,2 Z M 12,4 C 16.4,4 20,7.6 20,12 C 20,16.4 16.4,20 12,20 C 7.6,20 4,16.4 4,12 C 4,7.6 7.6,4 12,4 Z M 8,12 L 11,15 L 16,10" />
+                      <Path Width="18" Height="18" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                            Data="{StaticResource PlexGeometry}" />
                       <TextBlock Text="Plex" VerticalAlignment="Center" />
                     </StackPanel>
                   </Button>
@@ -254,8 +303,8 @@
                           CommandParameter="{x:Static vm:SourceFilter.Local}"
                           ToolTip.Tip="Local Audio">
                     <StackPanel Orientation="Horizontal" Spacing="12">
-                      <Path Width="20" Height="20" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                            Data="M 4,4 L 20,4 L 20,24 L 4,24 Z M 6,6 L 18,6 L 18,14 L 6,14 Z M 12,18 L 12,22 M 8,18 L 8,22 M 16,18 L 16,22" />
+                      <Path Width="18" Height="18" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                            Data="{StaticResource FolderGeometry}" />
                       <TextBlock Text="Local Audio" VerticalAlignment="Center" />
                     </StackPanel>
                   </Button>
@@ -272,16 +321,16 @@
               Height="64"
               VerticalAlignment="Top"
               Margin="0,0,0,0">
-        <Grid ColumnDefinitions="260,*,280">
+        <Grid ColumnDefinitions="260,*,248">
           <!-- Left: Transport Controls -->
-          <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
             <!-- Shuffle -->
             <Button Classes="icon transport"
                     Command="{Binding ShuffleCommand}"
                     IsEnabled="{Binding QueueCount, Converter={StaticResource IntToBoolConverter}}"
                     ToolTip.Tip="Shuffle"
-                    Width="36" Height="36">
-              <Path Width="16" Height="16" Stretch="Uniform"
+                    Width="32" Height="32">
+              <Path Width="18" Height="18" Stretch="Uniform"
                     Fill="{Binding IsShuffle, Converter={StaticResource BoolToBrushConverter}, ConverterParameter=Shuffle}"
                     Data="{StaticResource ShuffleGeometry}" />
             </Button>
@@ -290,7 +339,7 @@
             <Button Classes="transport"
                     Command="{Binding PreviousCommand}"
                     ToolTip.Tip="Previous"
-                    Width="38" Height="38">
+                    Width="32" Height="32">
               <Path Width="18" Height="18" Stretch="Uniform" Fill="{StaticResource TextPrimaryBrush}"
                     Data="{StaticResource PreviousGeometry}" />
             </Button>
@@ -299,27 +348,43 @@
             <Button Classes="transport transport-play"
                     Command="{Binding TogglePlayPauseCommand}"
                     ToolTip.Tip="{Binding IsPlaying, Converter={StaticResource BoolToStringConverter}, ConverterParameter=PlayPause}"
-                    Width="44" Height="44">
-              <Path Width="18" Height="18" Stretch="Uniform"
-                    Fill="#18141E"
-                    Data="{Binding IsPlaying, Converter={StaticResource BoolToStringConverter}, ConverterParameter=PlayPausePath}" />
+                    Width="56" Height="56">
+              <Grid>
+                <Path Width="20" Height="20" Stretch="Uniform"
+                      Fill="#18141E"
+                      IsVisible="{Binding IsPlaying, Converter={StaticResource BoolToInverseConverter}}"
+                      Data="{StaticResource PlayGeometry}" />
+                <Path Width="20" Height="20" Stretch="Uniform"
+                      Fill="#18141E"
+                      IsVisible="{Binding IsPlaying}"
+                      Data="{StaticResource PauseGeometry}" />
+              </Grid>
             </Button>
 
             <!-- Next -->
             <Button Classes="transport"
                     Command="{Binding NextCommand}"
                     ToolTip.Tip="Next"
-                    Width="38" Height="38">
+                    Width="32" Height="32">
               <Path Width="18" Height="18" Stretch="Uniform" Fill="{StaticResource TextPrimaryBrush}"
                     Data="{StaticResource NextGeometry}" />
+            </Button>
+
+            <Button Classes="icon transport"
+                    Command="{Binding StopCommand}"
+                    IsEnabled="{Binding HasActiveTrack}"
+                    ToolTip.Tip="Stop"
+                    Width="32" Height="32">
+              <Path Width="16" Height="16" Stretch="Uniform" Fill="{StaticResource TextPrimaryBrush}"
+                    Data="{StaticResource StopGeometry}" />
             </Button>
 
             <!-- Repeat -->
             <Button Classes="icon transport"
                     Command="{Binding RepeatCommand}"
                     ToolTip.Tip="{Binding RepeatMode, Converter={StaticResource RepeatModeToTooltipConverter}}"
-                    Width="36" Height="36">
-              <Path Width="16" Height="16" Stretch="Uniform"
+                    Width="32" Height="32">
+              <Path Width="18" Height="18" Stretch="Uniform"
                     Fill="{Binding RepeatMode, Converter={StaticResource RepeatModeToBrushConverter}}"
                     Data="{Binding RepeatMode, Converter={StaticResource RepeatModeToPathConverter}}" />
             </Button>
@@ -353,31 +418,45 @@
               </StackPanel>
 
               <!-- Scrub Bar with timestamps -->
-              <Grid Grid.Column="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalAlignment="Center" MinWidth="180">
-                <TextBlock Grid.Column="0" Text="{Binding ElapsedTimeText}" Classes="mono lcd" FontSize="11" VerticalAlignment="Center" />
+              <Grid Grid.Column="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4" VerticalAlignment="Center" MinWidth="120">
+                <TextBlock Grid.Column="0" Text="{Binding ElapsedTimeText}" Classes="mono lcd" FontSize="10" VerticalAlignment="Center" />
                 <Slider Grid.Column="1" Minimum="0" Maximum="1"
                         Value="{Binding ProgressFraction, Mode=TwoWay}"
                         VerticalAlignment="Center"
-                        MinWidth="100" MaxWidth="200" />
-                <TextBlock Grid.Column="2" Text="{Binding RemainingTimeText}" Classes="mono lcd" FontSize="11" VerticalAlignment="Center" />
+                        MinWidth="52" MaxWidth="200" />
+                <TextBlock Grid.Column="2" Text="{Binding RemainingTimeText}" Classes="mono lcd" FontSize="10" VerticalAlignment="Center" />
               </Grid>
             </Grid>
           </Border>
 
           <!-- Right: Volume + Queue/Lyrics Toggles -->
-          <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="10" Margin="0,0,16,0">
+          <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="6" Margin="0,0,8,0">
             <!-- Mute -->
             <Button Classes="icon"
                     Command="{Binding MuteCommand}"
                     ToolTip.Tip="{Binding IsMuted, Converter={StaticResource BoolToStringConverter}, ConverterParameter=MutePath}"
                     Width="36" Height="36">
-              <Path Width="18" Height="18" Stretch="Uniform" Fill="{StaticResource TextPrimaryBrush}"
-                    Data="{Binding IsMuted, Converter={StaticResource BoolToStringConverter}, ConverterParameter=MutePath}" />
+              <Grid>
+                <Path Width="18" Height="18" Stretch="Uniform" Fill="{StaticResource TextPrimaryBrush}"
+                      Data="{StaticResource VolumeGeometry}" />
+                <Path Width="18" Height="18" Stretch="Uniform"
+                      IsVisible="{Binding IsMuted, Converter={StaticResource BoolToInverseConverter}}"
+                      Fill="Transparent"
+                      Stroke="{StaticResource TextPrimaryBrush}"
+                      StrokeThickness="1.8"
+                      Data="{StaticResource VolumeWavesGeometry}" />
+                <Path Width="18" Height="18" Stretch="Uniform"
+                      IsVisible="{Binding IsMuted}"
+                      Fill="Transparent"
+                      Stroke="{StaticResource TextPrimaryBrush}"
+                      StrokeThickness="2"
+                      Data="{StaticResource MuteGeometry}" />
+              </Grid>
             </Button>
             <!-- Volume Slider -->
             <Slider Minimum="0" Maximum="1"
                     Value="{Binding Volume, Mode=TwoWay}"
-                    Width="90"
+                    Width="70"
                     VerticalAlignment="Center"
                     IsEnabled="{Binding IsMuted, Converter={StaticResource BoolToInverseConverter}}" />
             <!-- Lyrics Toggle -->
@@ -439,15 +518,17 @@
           </Grid>
 
           <!-- Track List / Queue -->
-          <ScrollViewer Grid.Row="2" Margin="0,0,0,0"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-            <ListBox x:Name="TrackList"
-                     ItemsSource="{Binding }"
-                     SelectedItem="{Binding SelectedTrack, Mode=TwoWay}"
-                     Background="Transparent"
-                     BorderThickness="0"
-                     Padding="0,0,0,8">
+          <ListBox x:Name="TrackList"
+                   Grid.Row="2"
+                   SelectionChanged="OnSelectionChanged"
+                   Background="Transparent"
+                   BorderThickness="0"
+                   Padding="0,0,0,8">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <VirtualizingStackPanel />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="app:QueueTrackViewModel">
                   <Grid ColumnDefinitions="40,48,*,140,100,60,40" ColumnSpacing="12" Margin="16,6">
@@ -545,8 +626,7 @@
                   <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
                 </Style>
               </ListBox.Styles>
-            </ListBox>
-          </ScrollViewer>
+          </ListBox>
 
           <!-- Empty State -->
           <StackPanel x:Name="EmptyStatePanel"
@@ -570,6 +650,21 @@
             <Button Classes="accent" HorizontalAlignment="Center" Content="Choose Music"
                     Command="{Binding AddFilesCommand}" />
           </StackPanel>
+
+          <StackPanel x:Name="NoMatchesPanel"
+                      Grid.Row="2"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Spacing="8"
+                      IsVisible="False">
+            <TextBlock FontSize="18" FontWeight="SemiBold"
+                       HorizontalAlignment="Center"
+                       Text="No matching tracks" />
+            <TextBlock Classes="muted" MaxWidth="300"
+                       TextWrapping="Wrap"
+                       HorizontalAlignment="Center"
+                       Text="Try a different search or source filter." />
+          </StackPanel>
         </Grid>
       </Border>
 
@@ -585,33 +680,48 @@
                   CornerRadius="10"
                   BorderBrush="{StaticResource BorderBrush}"
                   BorderThickness="1">
-            <StackPanel Orientation="Horizontal" Spacing="2">
+            <Grid ColumnDefinitions="1.05*,1.25*,0.7*" ColumnSpacing="2">
               <Button x:Name="NowPlayingTab"
                       Classes="quiet"
-                      Padding="16,8"
+                      Grid.Column="0"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center"
+                      MinWidth="0"
+                      Padding="2,8"
                       CornerRadius="8"
                       Command="{Binding ToggleQueueCommand}"
                       Content="Now Playing"
                       FontWeight="SemiBold"
-                      FontSize="12" />
+                      FontSize="11"
+                      ToolTip.Tip="Now Playing" />
               <Button x:Name="PlayingNextTab"
                       Classes="quiet"
-                      Padding="16,8"
+                      Grid.Column="1"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center"
+                      MinWidth="0"
+                      Padding="2,8"
                       CornerRadius="8"
                       Command="{Binding ToggleQueueCommand}"
                       Content="Playing Next"
                       FontWeight="SemiBold"
-                      FontSize="12" />
+                      FontSize="11"
+                      ToolTip.Tip="Playing Next" />
               <Button x:Name="LyricsTab"
                       Classes="quiet"
-                      Padding="16,8"
+                      Grid.Column="2"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center"
+                      MinWidth="0"
+                      Padding="2,8"
                       CornerRadius="8"
                       Command="{Binding ToggleLyricsCommand}"
                       Content="Lyrics"
                       FontWeight="SemiBold"
-                      FontSize="12"
+                      FontSize="11"
+                      ToolTip.Tip="Lyrics"
                       IsEnabled="{Binding HasActiveTrack}" />
-            </StackPanel>
+            </Grid>
           </Border>
 
           <!-- Panel Content -->
@@ -685,17 +795,20 @@
             </StackPanel>
 
             <!-- Playing Next View -->
-            <ScrollViewer x:Name="PlayingNextPanel"
-                          IsVisible="False"
-                          HorizontalScrollBarVisibility="Disabled"
-                          VerticalScrollBarVisibility="Auto">
-              <StackPanel Spacing="0">
-                <TextBlock Classes="eyebrow" Margin="4,0,0,8" Text="PLAYING NEXT" />
+            <Grid x:Name="PlayingNextPanel"
+                  IsVisible="False"
+                  RowDefinitions="Auto,*,Auto">
+                <TextBlock Grid.Row="0" Classes="eyebrow" Margin="4,0,0,8" Text="PLAYING NEXT" />
                 <ListBox x:Name="UpNextList"
-                         ItemsSource="{Binding }"
+                         Grid.Row="1"
                          Background="Transparent"
                          BorderThickness="0"
                          Padding="0">
+                  <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                  </ListBox.ItemsPanel>
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="app:QueueTrackViewModel">
                       <Grid ColumnDefinitions="40,44,*,Auto,40" ColumnSpacing="12" Margin="16,4">
@@ -728,13 +841,13 @@
                   </ListBox.ItemTemplate>
                 </ListBox>
                 <Button x:Name="ClearUpNextButton"
+                        Grid.Row="2"
                         Classes="quiet"
                         Margin="16,12,0,0"
                         HorizontalAlignment="Left"
                         Content="Clear"
                         IsVisible="False" />
-              </StackPanel>
-            </ScrollViewer>
+            </Grid>
 
             <!-- Lyrics View -->
             <ScrollViewer x:Name="LyricsPanel"

@@ -158,6 +158,7 @@ internal sealed class MainWindowViewModel : INotifyPropertyChanged
         get => _plexConnected;
         set
         {
+            if (_plexConnected == value) return;
             _plexConnected = value;
             OnPropertyChanged();
         }
@@ -412,6 +413,7 @@ internal sealed class MainWindowViewModel : INotifyPropertyChanged
 
     public void UpdateQueueCount(int count)
     {
+        if (QueueCount == count) return;
         QueueCount = count;
         OnPropertyChanged(nameof(QueueCount));
         OnPropertyChanged(nameof(CanMoveUp));

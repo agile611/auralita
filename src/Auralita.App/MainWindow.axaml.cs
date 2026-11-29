@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -31,9 +30,11 @@ public partial class MainWindow : Window
 
     private readonly PlaybackQueue _queue = new();
     private readonly MacAudioPlaybackService _audioPlayer = new();
-    private readonly ObservableCollection<QueueTrackViewModel> _entries = [];
+    private readonly ResettableObservableCollection<QueueTrackViewModel> _entries = [];
+    private readonly ResettableObservableCollection<QueueTrackViewModel> _visibleEntries = [];
     private readonly Dictionary<Guid, QueueTrackViewModel> _entryViewModels = [];
     private readonly DispatcherTimer _playbackTimer = new();
+    private readonly DispatcherTimer _filterTimer = new();
     private readonly PlexSettingsStore _plexSettingsStore = new();
     private readonly IPlexCredentialStore _credentialStore = new MacKeychainCredentialStore();
     private readonly PlexArtworkCache _artworkCache = new();
@@ -47,6 +48,7 @@ public partial class MainWindow : Window
     private bool _isPlaying;
     private bool _isPaused;
     private bool _hasActiveTrack;
+    private bool _isUpdatingTrackList;
     private MainWindowViewModel? _viewModel;
 
     public MainWindow()
@@ -77,9 +79,12 @@ public partial class MainWindow : Window
         _viewModel.SelectionChanged += OnViewModelSelectionChanged;
 
         MacMediaSession.Enable(HandleMediaCommand, HandleMediaSeek);
-        TrackList.ItemsSource = _entries;
+        TrackList.ItemsSource = _visibleEntries;
+        UpNextList.ItemsSource = _entries;
         _playbackTimer.Interval = TimeSpan.FromMilliseconds(500);
         _playbackTimer.Tick += OnPlaybackTimerTick;
+        _filterTimer.Interval = TimeSpan.FromMilliseconds(100);
+        _filterTimer.Tick += OnFilterTimerTick;
         Closed += OnWindowClosed;
         Opened += OnWindowOpened;
         UpdateQueueChrome();
@@ -97,6 +102,12 @@ public partial class MainWindow : Window
 
     private void OnMenuPlexClick(object? sender, EventArgs e) =>
         OnPlexClick(sender, new RoutedEventArgs());
+
+    private void OnClearSearchClick(object? sender, RoutedEventArgs e)
+    {
+        _viewModel!.FilterText = string.Empty;
+        SearchBox.Focus();
+    }
 
     private void OnToggleQueueClick(object? sender, EventArgs e) =>
         _viewModel?.ToggleQueueCommand.Execute(null);
@@ -230,6 +241,7 @@ public partial class MainWindow : Window
             _ = CreatePlexClient(result.Settings, result.Token, clientIdentifier);
             AddPlexTracks(result.Tracks);
             RefreshQueue();
+            _viewModel!.PlexConnected = true;
             _viewModel!.StatusText = result.Tracks.Count == 0
                 ? "Connected Plex library is empty."
                 : $"Added {result.Tracks.Count} Plex track(s) to the queue.";
@@ -430,6 +442,12 @@ public partial class MainWindow : Window
 
     private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
+        if (_isUpdatingTrackList)
+        {
+            return;
+        }
+
+        _viewModel!.SelectedTrack = TrackList.SelectedItem as QueueTrackViewModel;
         if (TrackList.SelectedItem is QueueTrackViewModel selected)
         {
             _queue.TrySelect(selected.Entry.Id);
@@ -472,30 +490,41 @@ public partial class MainWindow : Window
     private void RefreshQueue()
     {
         var snapshot = _queue.Snapshot;
-        var existing = _entries.ToDictionary(viewModel => viewModel.Entry.Id);
-        _entries.Clear();
+        var desiredEntries = new List<QueueTrackViewModel>(snapshot.Entries.Count);
+        var activeEntryIds = new HashSet<Guid>();
         foreach (var entry in snapshot.Entries)
         {
-            QueueTrackViewModel viewModel;
-            if (!existing.TryGetValue(entry.Id, out viewModel!))
+            if (!_entryViewModels.TryGetValue(entry.Id, out var viewModel))
             {
                 viewModel = new QueueTrackViewModel(entry);
+                _entryViewModels.Add(entry.Id, viewModel);
             }
 
-            _entryViewModels[entry.Id] = viewModel;
-            _entries.Add(viewModel);
+            activeEntryIds.Add(entry.Id);
+            desiredEntries.Add(viewModel);
         }
 
         foreach (var entryId in _entryViewModels.Keys
-                     .Where(entryId => snapshot.Entries.All(entry => entry.Id != entryId))
+                     .Where(entryId => !activeEntryIds.Contains(entryId))
                      .ToArray())
         {
             _entryViewModels.Remove(entryId);
         }
 
-        TrackList.SelectedItem = _entries
-            .FirstOrDefault(entry => entry.Entry.Id == snapshot.CurrentEntryId);
-        if (TrackList.SelectedItem is QueueTrackViewModel selectedViewModel)
+        _isUpdatingTrackList = true;
+        try
+        {
+            ObservableCollectionReconciler.Reconcile(_entries, desiredEntries);
+            _viewModel!.SelectedTrack = desiredEntries
+                .FirstOrDefault(entry => entry.Entry.Id == snapshot.CurrentEntryId);
+            UpdateVisibleEntriesCore();
+        }
+        finally
+        {
+            _isUpdatingTrackList = false;
+        }
+
+        if (_viewModel!.SelectedTrack is { } selectedViewModel)
         {
             LoadArtwork(selectedViewModel);
         }
@@ -507,8 +536,21 @@ public partial class MainWindow : Window
     private void SelectQueueEntry(Guid entryId)
     {
         _queue.TrySelect(entryId);
-        TrackList.SelectedItem = _entryViewModels.GetValueOrDefault(entryId);
-        if (TrackList.SelectedItem is QueueTrackViewModel selectedViewModel)
+        _isUpdatingTrackList = true;
+        try
+        {
+            _viewModel!.SelectedTrack = _entryViewModels.GetValueOrDefault(entryId);
+            var selectedTrack = _viewModel.SelectedTrack;
+            TrackList.SelectedItem = selectedTrack is not null && _visibleEntries.Contains(selectedTrack)
+                ? selectedTrack
+                : null;
+        }
+        finally
+        {
+            _isUpdatingTrackList = false;
+        }
+
+        if (_viewModel!.SelectedTrack is { } selectedViewModel)
         {
             LoadArtwork(selectedViewModel);
         }
@@ -634,6 +676,7 @@ public partial class MainWindow : Window
     private void OnWindowClosed(object? sender, EventArgs e)
     {
         _playbackTimer.Stop();
+        _filterTimer.Stop();
         _windowCancellation.Cancel();
         _audioPlayer.Dispose();
         _artworkCache.Dispose();
@@ -648,7 +691,14 @@ public partial class MainWindow : Window
     // ViewModel Event Handlers
     private void OnFilterChanged(object? sender, EventArgs e)
     {
-        // Filter logic would go here
+        _filterTimer.Stop();
+        _filterTimer.Start();
+    }
+
+    private void OnFilterTimerTick(object? sender, EventArgs e)
+    {
+        _filterTimer.Stop();
+        UpdateVisibleEntries();
     }
 
     private void OnVolumeChanged(object? sender, double volume)
@@ -760,7 +810,8 @@ public partial class MainWindow : Window
 
     private void OnSourceFilterChanged(object? sender, SourceFilter filter)
     {
-        // Filter logic would go here
+        _filterTimer.Stop();
+        UpdateVisibleEntries();
     }
 
     private void OnViewModelSelectionChanged(object? sender, EventArgs e)
@@ -770,19 +821,7 @@ public partial class MainWindow : Window
 
     private void UpdatePlaybackControls()
     {
-        var selectedViewModel = TrackList.SelectedItem as QueueTrackViewModel;
-        var selectedIndex = -1;
-        var entries = _queue.Snapshot.Entries;
-        for (var index = 0; index < entries.Count; index++)
-        {
-            if (selectedViewModel is not null && entries[index].Id == selectedViewModel.Entry.Id)
-            {
-                selectedIndex = index;
-                break;
-            }
-        }
-
-        _viewModel!.UpdateQueueCount(entries.Count);
+        _viewModel!.UpdateQueueCount(_entries.Count);
         _viewModel!.UpdateSelectedTrackCapabilities();
 
         // Update command states
@@ -820,8 +859,46 @@ public partial class MainWindow : Window
         {
             emptyPanel.IsVisible = _entries.Count == 0;
         }
-        TrackList.IsVisible = _entries.Count > 0;
-        _viewModel!.UpdateQueueCount(_entries.Count);
+        if (this.FindControl<StackPanel>("NoMatchesPanel") is { } noMatchesPanel)
+        {
+            noMatchesPanel.IsVisible = _entries.Count > 0 && _visibleEntries.Count == 0;
+        }
+
+        TrackList.IsVisible = _visibleEntries.Count > 0;
+    }
+
+    private void UpdateVisibleEntries()
+    {
+        _isUpdatingTrackList = true;
+        try
+        {
+            UpdateVisibleEntriesCore();
+        }
+        finally
+        {
+            _isUpdatingTrackList = false;
+        }
+
+        UpdateQueueChrome();
+    }
+
+    private void UpdateVisibleEntriesCore()
+    {
+        var filterText = _viewModel!.FilterText.Trim();
+        var sourceFilter = _viewModel.ActiveSourceFilter;
+        var filteredEntries = _entries
+            .Where(entry => TrackListFilter.Matches(entry, filterText, sourceFilter))
+            .ToArray();
+
+        if (!_visibleEntries.SequenceEqual(filteredEntries))
+        {
+            _visibleEntries.ReplaceAll(filteredEntries);
+        }
+        var selectedTrack = _viewModel.SelectedTrack;
+        TrackList.SelectedItem = selectedTrack is not null &&
+                                 filteredEntries.Contains(selectedTrack)
+            ? selectedTrack
+            : null;
     }
 
     private PlexClient CreatePlexClient(
@@ -984,6 +1061,7 @@ public partial class MainWindow : Window
 
     private string ClearPlexCredentials(PlexAuthenticationException exception)
     {
+        _viewModel!.PlexConnected = false;
         try
         {
             _credentialStore.DeletePlexToken();

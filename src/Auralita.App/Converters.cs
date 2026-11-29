@@ -49,6 +49,10 @@ internal sealed class BoolToBrushConverter : IValueConverter
                 {
                     return b ? new SolidColorBrush(Color.Parse("#B49ADA")) : Brushes.Gray;
                 }
+                if (param == "Success")
+                {
+                    return b ? new SolidColorBrush(Color.Parse("#4ADE80")) : Brushes.Gray;
+                }
             }
             return new SolidColorBrush(b ? _trueColor : _falseColor);
         }
@@ -142,7 +146,8 @@ internal sealed class StringToBoolConverter : IValueConverter
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        return !string.IsNullOrWhiteSpace(value as string);
+        var hasText = !string.IsNullOrWhiteSpace(value as string);
+        return parameter as string == "Inverse" ? !hasText : hasText;
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -245,13 +250,11 @@ internal sealed class RepeatModeToPathConverter : IValueConverter
         {
             return mode switch
             {
-                RepeatMode.Off => "M 4,4 L 12,4 L 12,12 L 4,12 Z M 6,6 L 10,6 L 10,10 L 6,10 Z", // Repeat off
-                RepeatMode.All => "M 4,4 L 12,4 L 12,12 L 4,12 Z M 6,6 L 10,6 L 10,10 L 6,10 Z", // Repeat all
-                RepeatMode.One => "M 4,4 L 12,4 L 12,12 L 4,12 Z M 6,6 L 10,6 L 10,10 L 6,10 Z M 8,4 L 8,12", // Repeat one
-                _ => "M 4,4 L 12,4 L 12,12 L 4,12 Z M 6,6 L 10,6 L 10,10 L 6,10 Z"
+                RepeatMode.One => "M 7 7 H 18 V 4 L 23 9 L 18 14 V 11 H 9 V 15 H 6 V 8 Z M 17 17 H 6 V 20 L 1 15 L 6 10 V 13 H 15 V 9 H 18 V 16 Z M 11 12 H 13 V 17 H 11 Z",
+                _ => "M 7 7 H 18 V 4 L 23 9 L 18 14 V 11 H 9 V 15 H 6 V 8 Z M 17 17 H 6 V 20 L 1 15 L 6 10 V 13 H 15 V 9 H 18 V 16 Z"
             };
         }
-        return "M 4,4 L 12,4 L 12,12 L 4,12 Z M 6,6 L 10,6 L 10,10 L 6,10 Z";
+        return "M 7 7 H 18 V 4 L 23 9 L 18 14 V 11 H 9 V 15 H 6 V 8 Z M 17 17 H 6 V 20 L 1 15 L 6 10 V 13 H 15 V 9 H 18 V 16 Z";
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
