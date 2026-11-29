@@ -49,6 +49,8 @@ public partial class MainWindow : Window
     private bool _isPaused;
     private bool _hasActiveTrack;
     private bool _isUpdatingTrackList;
+    private bool _isModalDialogOpen;
+    private DateTimeOffset _lastMediaSessionUpdate;
     private MainWindowViewModel? _viewModel;
 
     public MainWindow()
@@ -81,7 +83,7 @@ public partial class MainWindow : Window
         MacMediaSession.Enable(HandleMediaCommand, HandleMediaSeek);
         TrackList.ItemsSource = _visibleEntries;
         UpNextList.ItemsSource = _entries;
-        _playbackTimer.Interval = TimeSpan.FromMilliseconds(500);
+        _playbackTimer.Interval = TimeSpan.FromMilliseconds(33);
         _playbackTimer.Tick += OnPlaybackTimerTick;
         _filterTimer.Interval = TimeSpan.FromMilliseconds(100);
         _filterTimer.Tick += OnFilterTimerTick;
@@ -157,10 +159,10 @@ public partial class MainWindow : Window
                     }
                     break;
                 case 3:
-                    OnNextClick(this, args);
+                    NavigateNext();
                     break;
                 case 4:
-                    OnPreviousClick(this, args);
+                    NavigatePrevious();
                     break;
             }
         });
@@ -219,15 +221,18 @@ public partial class MainWindow : Window
 
     private async void OnPlexClick(object? sender, RoutedEventArgs e)
     {
+        if (_isModalDialogOpen)
+        {
+            return;
+        }
+
+        _isModalDialogOpen = true;
         try
         {
-            var settings = await _plexSettingsStore.LoadAsync(_windowCancellation.Token);
-            var clientIdentifier = await _plexSettingsStore.GetOrCreateClientIdentifierAsync(
-                _windowCancellation.Token);
             var dialog = new PlexConnectionDialog(
-                settings,
+                _plexSettings,
                 null,
-                clientIdentifier,
+                _plexSettingsStore.GetOrCreateClientIdentifierAsync,
                 _credentialStore);
             var result = await dialog.ShowDialog<PlexConnectionResult?>(this);
             if (result is null)
@@ -235,10 +240,9 @@ public partial class MainWindow : Window
                 return;
             }
 
-            _credentialStore.SetPlexToken(result.Token);
             await _plexSettingsStore.SaveAsync(result.Settings, _windowCancellation.Token);
             _plexSettings = result.Settings;
-            _ = CreatePlexClient(result.Settings, result.Token, clientIdentifier);
+            _ = CreatePlexClient(result.Settings, result.Token, result.ClientIdentifier);
             AddPlexTracks(result.Tracks);
             RefreshQueue();
             _viewModel!.PlexConnected = true;
@@ -263,10 +267,20 @@ public partial class MainWindow : Window
         catch (OperationCanceledException) when (_windowCancellation.IsCancellationRequested)
         {
         }
+        finally
+        {
+            _isModalDialogOpen = false;
+        }
     }
 
     private async void OnAddTracksClick(object? sender, RoutedEventArgs e)
     {
+        if (_isModalDialogOpen)
+        {
+            return;
+        }
+
+        _isModalDialogOpen = true;
         try
         {
             var files = await StorageProvider.OpenFilePickerAsync(
@@ -313,6 +327,10 @@ public partial class MainWindow : Window
         {
             _viewModel!.StatusText = $"Could not add audio files: {exception.Message}";
         }
+        finally
+        {
+            _isModalDialogOpen = false;
+        }
     }
 
     private void OnMoveUpClick(object? sender, RoutedEventArgs e) =>
@@ -320,22 +338,6 @@ public partial class MainWindow : Window
 
     private void OnMoveDownClick(object? sender, RoutedEventArgs e) =>
         MoveSelected(1);
-
-    private void OnPreviousClick(object? sender, RoutedEventArgs e)
-    {
-        if (_viewModel?.PreviousCommand.CanExecute(null) == true)
-        {
-            _viewModel.PreviousCommand.Execute(null);
-        }
-    }
-
-    private void OnNextClick(object? sender, RoutedEventArgs e)
-    {
-        if (_viewModel?.NextCommand.CanExecute(null) == true)
-        {
-            _viewModel.NextCommand.Execute(null);
-        }
-    }
 
     private void OnPlayClick(object? sender, RoutedEventArgs e)
     {
@@ -359,6 +361,8 @@ public partial class MainWindow : Window
         _playbackTimer.Stop();
         _isPlaying = false;
         _isPaused = true;
+        _viewModel!.IsPlaying = false;
+        _viewModel.IsPaused = true;
         if (_activeEntryId is { } pausedEntryId)
         {
             ReportPlexTimeline(pausedEntryId, "paused");
@@ -385,12 +389,15 @@ public partial class MainWindow : Window
         _hasActiveTrack = false;
         _activeEntryId = null;
         _activeTrackIsRemote = false;
+        _viewModel!.IsSeeking = false;
+        _viewModel.SeekFraction = 0;
+        _viewModel.ElapsedTime = TimeSpan.Zero;
+        _viewModel.Duration = TimeSpan.Zero;
         _viewModel!.ActiveTrack = null;
         _viewModel!.IsPlaying = false;
         _viewModel!.IsPaused = false;
         _viewModel!.HasActiveTrack = false;
         _viewModel!.StatusText = "Playback stopped.";
-        UpdatePlaybackProgress();
         UpdatePlaybackControls();
     }
 
@@ -401,26 +408,49 @@ public partial class MainWindow : Window
             return;
         }
 
-        var progressTrack = this.FindControl<Grid>("ProgressTrack");
-        if (progressTrack == null || progressTrack.Bounds.Width <= 0)
+        _viewModel!.IsSeeking = true;
+    }
+
+    private void OnProgressPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        CommitSeek();
+    }
+
+    private void OnProgressPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        if (_viewModel!.IsSeeking)
+        {
+            _viewModel.IsSeeking = false;
+            UpdatePlaybackProgress();
+        }
+    }
+
+    private void OnProgressKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_hasActiveTrack &&
+            e.Key is Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End or Key.PageUp or Key.PageDown)
+        {
+            _viewModel!.IsSeeking = true;
+        }
+    }
+
+    private void OnProgressKeyUp(object? sender, KeyEventArgs e)
+    {
+        if (_viewModel!.IsSeeking)
+        {
+            CommitSeek();
+        }
+    }
+
+    private void CommitSeek()
+    {
+        if (!_viewModel!.IsSeeking)
         {
             return;
         }
 
-        var fraction = Math.Clamp(
-            e.GetPosition(progressTrack).X / progressTrack.Bounds.Width,
-            0,
-            1);
-        try
-        {
-            _audioPlayer.Seek(TimeSpan.FromTicks((long)(_audioPlayer.Duration.Ticks * fraction)));
-            UpdatePlaybackProgress();
-            e.Handled = true;
-        }
-        catch (InvalidOperationException exception)
-        {
-            _viewModel!.StatusText = $"Could not seek in this track: {exception.Message}";
-        }
+        _viewModel.IsSeeking = false;
+        _viewModel.SeekCommand.Execute(_viewModel.SeekFraction);
     }
 
     private void OnRemoveClick(object? sender, RoutedEventArgs e)
@@ -448,9 +478,8 @@ public partial class MainWindow : Window
         }
 
         _viewModel!.SelectedTrack = TrackList.SelectedItem as QueueTrackViewModel;
-        if (TrackList.SelectedItem is QueueTrackViewModel selected)
+        if (_viewModel.SelectedTrack is { } selected)
         {
-            _queue.TrySelect(selected.Entry.Id);
             LoadArtwork(selected);
         }
 
@@ -559,11 +588,11 @@ public partial class MainWindow : Window
         UpdatePlaybackControls();
     }
 
-    private void PlayTrack(QueueEntry entry)
+    private void PlayTrack(QueueEntry entry, bool startPaused = false)
     {
         try
         {
-            if (_isPaused && _activeEntryId == entry.Id)
+            if (_isPaused && _activeEntryId == entry.Id && !startPaused)
             {
                 _audioPlayer.Resume();
                 _streamStartTime = DateTimeOffset.UtcNow;
@@ -578,28 +607,44 @@ public partial class MainWindow : Window
                 }
 
                 _audioPlayer.Play(entry.Track);
+                if (startPaused)
+                {
+                    _audioPlayer.Pause();
+                }
+
+                _queue.TrySelect(entry.Id);
                 _activeEntryId = entry.Id;
                 _activeTrackIsRemote = entry.Track.Source?.Scheme is "http" or "https";
                 _streamStartTime = DateTimeOffset.UtcNow;
             }
 
-            _isPlaying = true;
-            _isPaused = false;
+            _isPlaying = !startPaused;
+            _isPaused = startPaused;
             _hasActiveTrack = true;
-            ReportPlexTimeline(entry.Id, "playing");
+            ReportPlexTimeline(entry.Id, startPaused ? "paused" : "playing");
             _viewModel!.ActiveTrack = _entryViewModels.GetValueOrDefault(entry.Id);
-            _viewModel!.IsPlaying = true;
-            _viewModel!.IsPaused = false;
+            _viewModel!.IsPlaying = !startPaused;
+            _viewModel!.IsPaused = startPaused;
             _viewModel!.HasActiveTrack = true;
             if (_entryViewModels.TryGetValue(entry.Id, out var activeViewModel))
             {
                 LoadArtwork(activeViewModel);
             }
 
-            _viewModel!.StatusText = $"Playing {entry.Track.Title}.";
-            UpdateMediaSession(1);
+            _viewModel!.StatusText = startPaused
+                ? $"Paused {entry.Track.Title}."
+                : $"Playing {entry.Track.Title}.";
+            UpdateMediaSession(startPaused ? 2 : 1);
             UpdateMediaSessionArtwork();
-            _playbackTimer.Start();
+            if (startPaused)
+            {
+                _playbackTimer.Stop();
+            }
+            else
+            {
+                _playbackTimer.Start();
+            }
+
             UpdatePlaybackProgress();
             UpdatePlaybackControls();
         }
@@ -630,7 +675,12 @@ public partial class MainWindow : Window
                 }
 
                 UpdatePlaybackProgress();
-                UpdateMediaSession(1);
+                if (DateTimeOffset.UtcNow - _lastMediaSessionUpdate >= TimeSpan.FromSeconds(1))
+                {
+                    UpdateMediaSession(1);
+                    _lastMediaSessionUpdate = DateTimeOffset.UtcNow;
+                }
+
                 return;
             }
         }
@@ -643,22 +693,31 @@ public partial class MainWindow : Window
             _hasActiveTrack = false;
             _activeEntryId = null;
             _activeTrackIsRemote = false;
+            _viewModel!.ActiveTrack = null;
+            _viewModel.IsPlaying = false;
+            _viewModel.IsPaused = false;
+            _viewModel.HasActiveTrack = false;
+            _viewModel.IsSeeking = false;
+            _viewModel.SeekFraction = 0;
+            _viewModel.ElapsedTime = TimeSpan.Zero;
+            _viewModel.Duration = TimeSpan.Zero;
             _viewModel!.StatusText = $"Playback failed: {exception.Message}";
             UpdatePlaybackControls();
             return;
         }
 
-        if (_queue.TrySelectNext())
+        if (_queue.TrySelectNext(naturalEnd: true))
         {
-            if (_queue.Snapshot.CurrentEntryId is { } entryId)
+            var nextEntryId = _queue.Snapshot.CurrentEntryId;
+            if (nextEntryId is { } entryId)
             {
                 SelectQueueEntry(entryId);
-            }
 
-            if (TrackList.SelectedItem is QueueTrackViewModel nextTrack)
-            {
-                PlayTrack(nextTrack.Entry);
-                return;
+                if (_entryViewModels.TryGetValue(entryId, out var nextTrack))
+                {
+                    PlayTrack(nextTrack.Entry);
+                    return;
+                }
             }
         }
 
@@ -668,6 +727,14 @@ public partial class MainWindow : Window
         _hasActiveTrack = false;
         _activeEntryId = null;
         _activeTrackIsRemote = false;
+        _viewModel!.IsSeeking = false;
+        _viewModel.SeekFraction = 0;
+        _viewModel.ElapsedTime = TimeSpan.Zero;
+        _viewModel.Duration = TimeSpan.Zero;
+        _viewModel!.ActiveTrack = null;
+        _viewModel.IsPlaying = false;
+        _viewModel.IsPaused = false;
+        _viewModel.HasActiveTrack = false;
         _viewModel!.StatusText = "Playback finished.";
         UpdatePlaybackProgress();
         UpdatePlaybackControls();
@@ -713,12 +780,14 @@ public partial class MainWindow : Window
 
     private void OnShuffleChanged(object? sender, bool isShuffle)
     {
-        // Shuffle mode would be implemented in queue
+        _queue.SetShuffle(isShuffle);
+        UpdatePlaybackControls();
     }
 
     private void OnRepeatModeChanged(object? sender, RepeatMode repeatMode)
     {
-        // Repeat mode would be implemented in queue
+        _queue.SetRepeatMode(repeatMode);
+        UpdatePlaybackControls();
     }
 
     private void OnPlaySelectedRequested(object? sender, EventArgs e)
@@ -741,12 +810,12 @@ public partial class MainWindow : Window
 
     private void OnPreviousRequested(object? sender, EventArgs e)
     {
-        OnPreviousClick(this, new RoutedEventArgs());
+        NavigatePrevious();
     }
 
     private void OnNextRequested(object? sender, EventArgs e)
     {
-        OnNextClick(this, new RoutedEventArgs());
+        NavigateNext();
     }
 
     private void OnAddFilesRequested(object? sender, EventArgs e)
@@ -783,8 +852,10 @@ public partial class MainWindow : Window
 
         try
         {
-            _audioPlayer.Seek(TimeSpan.FromTicks((long)(_audioPlayer.Duration.Ticks * fraction)));
+            var safeFraction = Math.Clamp(fraction, 0, 1);
+            _audioPlayer.Seek(TimeSpan.FromTicks((long)(_audioPlayer.Duration.Ticks * safeFraction)));
             UpdatePlaybackProgress();
+            UpdateMediaSession(_isPlaying ? 1 : 2);
         }
         catch (InvalidOperationException exception)
         {
@@ -822,7 +893,13 @@ public partial class MainWindow : Window
     private void UpdatePlaybackControls()
     {
         _viewModel!.UpdateQueueCount(_entries.Count);
-        _viewModel!.UpdateSelectedTrackCapabilities();
+        var selectedQueueIndex = _viewModel.SelectedTrack is { } selectedTrack
+            ? _entries.IndexOf(selectedTrack)
+            : -1;
+        _viewModel.UpdateSelectedTrackCapabilities(selectedQueueIndex);
+        _viewModel.SetNavigationCapabilities(
+            _hasActiveTrack || _queue.CanSelectPrevious,
+            _queue.CanSelectNext);
 
         // Update command states
         ((RelayCommand)_viewModel.PlaySelectedCommand).RaiseCanExecuteChanged();
@@ -845,12 +922,62 @@ public partial class MainWindow : Window
         {
             _viewModel!.ElapsedTime = TimeSpan.Zero;
             _viewModel!.Duration = TimeSpan.Zero;
+            if (!_viewModel.IsSeeking)
+            {
+                _viewModel.SeekFraction = 0;
+            }
+
             return;
         }
 
         var position = _audioPlayer.CurrentTime;
         _viewModel!.ElapsedTime = position;
         _viewModel!.Duration = duration;
+        if (!_viewModel.IsSeeking)
+        {
+            _viewModel.SeekFraction = _viewModel.ProgressFraction;
+        }
+    }
+
+    private void NavigatePrevious()
+    {
+        if (_hasActiveTrack &&
+            (_audioPlayer.CurrentTime > TimeSpan.FromSeconds(3) || !_queue.CanSelectPrevious))
+        {
+            OnSeekRequested(this, 0);
+            return;
+        }
+
+        var hadActiveTrack = _hasActiveTrack;
+        var wasPaused = _isPaused;
+        if (!_queue.TrySelectPrevious() ||
+            _queue.Snapshot.CurrentEntryId is not { } previousEntryId)
+        {
+            return;
+        }
+
+        SelectQueueEntry(previousEntryId);
+        if (hadActiveTrack && _entryViewModels.TryGetValue(previousEntryId, out var previousEntry))
+        {
+            PlayTrack(previousEntry.Entry, wasPaused);
+        }
+    }
+
+    private void NavigateNext()
+    {
+        var hadActiveTrack = _hasActiveTrack;
+        var wasPaused = _isPaused;
+        if (!_queue.TrySelectNext() ||
+            _queue.Snapshot.CurrentEntryId is not { } nextEntryId)
+        {
+            return;
+        }
+
+        SelectQueueEntry(nextEntryId);
+        if (hadActiveTrack && _entryViewModels.TryGetValue(nextEntryId, out var nextEntry))
+        {
+            PlayTrack(nextEntry.Entry, wasPaused);
+        }
     }
 
     private void UpdateQueueChrome()
@@ -914,10 +1041,7 @@ public partial class MainWindow : Window
 
     private void AddPlexTracks(IReadOnlyList<Track> tracks)
     {
-        foreach (var track in tracks)
-        {
-            _queue.Enqueue(track);
-        }
+        _queue.EnqueueRange(tracks);
     }
 
     private void LoadArtwork(QueueTrackViewModel viewModel)

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Avalonia.Animation;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -11,11 +12,12 @@ namespace Auralita.App;
 internal sealed record PlexConnectionResult(
     PlexServerSettings Settings,
     string Token,
+    string ClientIdentifier,
     IReadOnlyList<Track> Tracks);
 
 internal sealed class PlexConnectionDialog : Window
 {
-    private readonly string _clientIdentifier;
+    private readonly Func<CancellationToken, Task<string>> _getClientIdentifierAsync;
     private readonly IPlexCredentialStore _credentialStore;
     private readonly PlexServerSettings? _savedSettings;
     private readonly string? _savedToken;
@@ -46,21 +48,37 @@ internal sealed class PlexConnectionDialog : Window
         Classes = { "quiet" }
     };
     private readonly List<PlexLibrarySection> _sections = [];
+    private readonly Border _dialogSurface = new()
+    {
+        Background = new SolidColorBrush(Color.Parse("#17151B")),
+        Opacity = 0,
+        Transitions = new Transitions
+        {
+            new DoubleTransition
+            {
+                Property = Visual.OpacityProperty,
+                Duration = TimeSpan.FromMilliseconds(140)
+            }
+        }
+    };
     private PlexClient? _client;
     private CancellationTokenSource? _operationCancellation;
+    private string? _clientIdentifier;
     private string? _connectedToken;
     private bool _isBusy;
     private bool _isSigningIn;
+    private bool _isClosing;
+    private bool _allowClose;
 
     public PlexConnectionDialog(
         PlexServerSettings? settings,
         string? savedToken,
-        string clientIdentifier,
+        Func<CancellationToken, Task<string>> getClientIdentifierAsync,
         IPlexCredentialStore credentialStore)
     {
         _savedSettings = settings;
         _savedToken = savedToken;
-        _clientIdentifier = clientIdentifier;
+        _getClientIdentifierAsync = getClientIdentifierAsync;
         _credentialStore = credentialStore;
         Title = "Connect to Plex";
         Width = 560;
@@ -71,8 +89,9 @@ internal sealed class PlexConnectionDialog : Window
 
         _signInButton.Click += async (_, _) => await SignInAsync();
         _loadButton.Click += async (_, _) => await LoadSelectedLibraryAsync();
-        _cancelButton.Click += (_, _) => Close();
+        _cancelButton.Click += async (_, _) => await CloseAnimatedAsync(null);
         Opened += OnOpened;
+        Closing += OnClosing;
         Closed += (_, _) =>
         {
             _operationCancellation?.Cancel();
@@ -133,18 +152,35 @@ internal sealed class PlexConnectionDialog : Window
             Child = _status
         });
 
-        return new Border
-        {
-            Background = new SolidColorBrush(Color.Parse("#17151B")),
-            Child = panel
-        };
+        _dialogSurface.Child = panel;
+        return _dialogSurface;
     }
 
     private async void OnOpened(object? sender, EventArgs e)
     {
+        _dialogSurface.Opacity = 1;
         if (!string.IsNullOrWhiteSpace(_savedToken))
         {
-            await FindLibrariesWithTokenAsync(_savedToken);
+            _operationCancellation?.Dispose();
+            _operationCancellation = new CancellationTokenSource();
+            var cancellationToken = _operationCancellation.Token;
+            SetBusy(true, "Preparing Plex connection…");
+            try
+            {
+                await GetClientIdentifierAsync(cancellationToken);
+                await FindLibrariesWithTokenAsync(_savedToken, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                _status.Text = "Plex discovery was cancelled.";
+            }
+            catch (Exception exception) when (
+                exception is IOException or
+                UnauthorizedAccessException or
+                InvalidOperationException)
+            {
+                _status.Text = $"Could not prepare Plex connection: {exception.Message}";
+            }
         }
     }
 
@@ -162,7 +198,8 @@ internal sealed class PlexConnectionDialog : Window
         SetBusy(true, "Requesting a secure Plex sign-in code…");
         try
         {
-            using var authenticationClient = new PlexAuthenticationClient(_clientIdentifier);
+            var clientIdentifier = await GetClientIdentifierAsync(cancellationToken);
+            using var authenticationClient = new PlexAuthenticationClient(clientIdentifier);
             var pin = await authenticationClient.RequestPinAsync(cancellationToken);
             var authorizationUri = authenticationClient.CreateAuthorizationUri(pin);
             using var browser = Process.Start(new ProcessStartInfo(authorizationUri.AbsoluteUri)
@@ -173,7 +210,7 @@ internal sealed class PlexConnectionDialog : Window
             var token = await authenticationClient.PollForAuthenticationTokenAsync(
                 pin,
                 cancellationToken: cancellationToken);
-            _credentialStore.SetPlexToken(token);
+            await Task.Run(() => _credentialStore.SetPlexToken(token), cancellationToken);
             _isSigningIn = false;
             SetBusy(false);
             await FindLibrariesWithTokenAsync(token, cancellationToken);
@@ -181,7 +218,7 @@ internal sealed class PlexConnectionDialog : Window
         catch (PlexAuthenticationException exception)
         {
             _connectedToken = null;
-            _status.Text = ClearSavedToken(exception);
+            _status.Text = await ClearSavedTokenAsync(exception);
         }
         catch (PlexConnectionException exception)
         {
@@ -230,7 +267,8 @@ internal sealed class PlexConnectionDialog : Window
             var initialSettings = _savedSettings is null
                 ? new PlexServerSettings(new Uri("https://app.plex.tv"), string.Empty)
                 : _savedSettings with { LibrarySectionKey = string.Empty };
-            _client = new PlexClient(initialSettings, token, _clientIdentifier);
+            var clientIdentifier = await GetClientIdentifierAsync(cancellationToken);
+            _client = new PlexClient(initialSettings, token, clientIdentifier);
             _connectedToken = token;
             _sections.AddRange(await _client.GetMusicLibrariesAsync(cancellationToken));
             _libraries.ItemsSource = _sections.Select(section => $"{section.Title}  [{section.Key}]").ToArray();
@@ -245,7 +283,7 @@ internal sealed class PlexConnectionDialog : Window
         catch (PlexAuthenticationException exception)
         {
             _connectedToken = null;
-            _status.Text = ClearSavedToken(exception);
+            _status.Text = await ClearSavedTokenAsync(exception);
         }
         catch (PlexConnectionException exception)
         {
@@ -281,16 +319,16 @@ internal sealed class PlexConnectionDialog : Window
             var serverUrl = _client.ResolvedServerUri
                 ?? throw new PlexConnectionException("Plex did not resolve an accessible server.");
             var settings = new PlexServerSettings(serverUrl, section.Key);
-            var result = new PlexConnectionResult(settings, _connectedToken, tracks);
+            var result = new PlexConnectionResult(settings, _connectedToken, _clientIdentifier!, tracks);
             _status.Text = tracks.Count == 0
                 ? "The selected music library is empty."
                 : $"Loaded {tracks.Count} track(s) from {section.Title}.";
-            Close(result);
+            await CloseAnimatedAsync(result);
         }
         catch (PlexAuthenticationException exception)
         {
             _connectedToken = null;
-            _status.Text = ClearSavedToken(exception);
+            _status.Text = await ClearSavedTokenAsync(exception);
         }
         catch (PlexConnectionException exception)
         {
@@ -321,16 +359,59 @@ internal sealed class PlexConnectionDialog : Window
         }
     }
 
-    private string ClearSavedToken(PlexAuthenticationException exception)
+    private async Task<string> GetClientIdentifierAsync(CancellationToken cancellationToken)
+    {
+        if (_clientIdentifier is not null)
+        {
+            return _clientIdentifier;
+        }
+
+        _clientIdentifier = await _getClientIdentifierAsync(cancellationToken);
+        return _clientIdentifier;
+    }
+
+    private async Task<string> ClearSavedTokenAsync(PlexAuthenticationException exception)
     {
         try
         {
-            _credentialStore.DeletePlexToken();
+            await Task.Run(_credentialStore.DeletePlexToken);
             return $"{exception.Message} Sign in with Plex again.";
         }
         catch (InvalidOperationException deletionException)
         {
             return $"{exception.Message} Could not clear the saved Plex sign-in: {deletionException.Message}";
+        }
+    }
+
+    private async void OnClosing(object? sender, WindowClosingEventArgs e)
+    {
+        if (_allowClose)
+        {
+            return;
+        }
+
+        e.Cancel = true;
+        await CloseAnimatedAsync(null);
+    }
+
+    private async Task CloseAnimatedAsync(PlexConnectionResult? result)
+    {
+        if (_isClosing)
+        {
+            return;
+        }
+
+        _isClosing = true;
+        _dialogSurface.Opacity = 0;
+        await Task.Delay(140);
+        _allowClose = true;
+        if (result is null)
+        {
+            Close();
+        }
+        else
+        {
+            Close(result);
         }
     }
 }

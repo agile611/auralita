@@ -17,15 +17,20 @@ internal sealed class MainWindowViewModel : INotifyPropertyChanged
     private bool _isShuffle;
     private RepeatMode _repeatMode = RepeatMode.Off;
     private bool _isLyricsVisible;
-    private bool _isQueueVisible = true;
+    private bool _isQueueVisible;
     private bool _isPlaying;
     private bool _isPaused;
     private bool _hasActiveTrack;
     private bool _plexConnected;
+    private bool _isSeeking;
+    private bool _canNavigatePrevious;
+    private bool _canNavigateNext;
+    private int _selectedQueueIndex = -1;
     private QueueTrackViewModel? _activeTrack;
     private QueueTrackViewModel? _selectedTrack;
     private TimeSpan _elapsedTime;
     private TimeSpan _duration;
+    private double _seekFraction;
     private string _statusText = "Ready when you are";
     private Color _ambientPrimaryColor = Color.Parse("#3D2B5A");
     private Color _ambientSecondaryColor = Color.Parse("#2A1F42");
@@ -100,9 +105,19 @@ internal sealed class MainWindowViewModel : INotifyPropertyChanged
         get => _isLyricsVisible;
         set
         {
-            if (_isLyricsVisible == value) return;
+            if (_isLyricsVisible == value)
+            {
+                return;
+            }
+
             _isLyricsVisible = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(IsNowPlayingVisible));
+            if (value && _isQueueVisible)
+            {
+                _isQueueVisible = false;
+                OnPropertyChanged(nameof(IsQueueVisible));
+            }
         }
     }
 
@@ -111,11 +126,23 @@ internal sealed class MainWindowViewModel : INotifyPropertyChanged
         get => _isQueueVisible;
         set
         {
-            if (_isQueueVisible == value) return;
+            if (_isQueueVisible == value)
+            {
+                return;
+            }
+
             _isQueueVisible = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(IsNowPlayingVisible));
+            if (value && _isLyricsVisible)
+            {
+                _isLyricsVisible = false;
+                OnPropertyChanged(nameof(IsLyricsVisible));
+            }
         }
     }
+
+    public bool IsNowPlayingVisible => !_isQueueVisible && !_isLyricsVisible;
 
     public bool IsPlaying
     {
@@ -150,6 +177,7 @@ internal sealed class MainWindowViewModel : INotifyPropertyChanged
             if (_hasActiveTrack == value) return;
             _hasActiveTrack = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(CanSeek));
         }
     }
 
@@ -219,6 +247,29 @@ internal sealed class MainWindowViewModel : INotifyPropertyChanged
 
     public string ElapsedTimeText => FormatTime(_elapsedTime);
 
+    public bool IsSeeking
+    {
+        get => _isSeeking;
+        set
+        {
+            if (_isSeeking == value) return;
+            _isSeeking = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public double SeekFraction
+    {
+        get => _seekFraction;
+        set
+        {
+            var clamped = Math.Clamp(value, 0, 1);
+            if (Math.Abs(_seekFraction - clamped) < 0.0001) return;
+            _seekFraction = clamped;
+            OnPropertyChanged();
+        }
+    }
+
     public TimeSpan Duration
     {
         get => _duration;
@@ -230,6 +281,7 @@ internal sealed class MainWindowViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(DurationText));
             OnPropertyChanged(nameof(RemainingTimeText));
             OnPropertyChanged(nameof(ProgressFraction));
+            OnPropertyChanged(nameof(CanSeek));
         }
     }
 
@@ -307,11 +359,14 @@ internal sealed class MainWindowViewModel : INotifyPropertyChanged
     }
 
     public bool CanPlaySelected => _selectedTrack != null;
-    public bool CanMoveUp => _selectedTrack != null && GetSelectedIndex() > 0;
-    public bool CanMoveDown => _selectedTrack != null && GetSelectedIndex() >= 0 && GetSelectedIndex() < QueueCount - 1;
+    public bool CanSeek => _hasActiveTrack && _duration > TimeSpan.Zero;
+    public bool CanMoveUp => _selectedTrack != null && _selectedQueueIndex > 0;
+    public bool CanMoveDown => _selectedTrack != null &&
+                               _selectedQueueIndex >= 0 &&
+                               _selectedQueueIndex < QueueCount - 1;
     public bool CanRemove => _selectedTrack != null;
-    public bool CanNavigatePrevious => _selectedTrack != null && GetSelectedIndex() > 0;
-    public bool CanNavigateNext => _selectedTrack != null && GetSelectedIndex() >= 0 && GetSelectedIndex() < QueueCount - 1;
+    public bool CanNavigatePrevious => _canNavigatePrevious;
+    public bool CanNavigateNext => _canNavigateNext;
     public int QueueCount { get; private set; }
 
     // Commands
@@ -326,6 +381,9 @@ internal sealed class MainWindowViewModel : INotifyPropertyChanged
     public ICommand MuteCommand { get; }
     public ICommand ToggleLyricsCommand { get; }
     public ICommand ToggleQueueCommand { get; }
+    public ICommand ShowNowPlayingCommand { get; }
+    public ICommand ShowQueueCommand { get; }
+    public ICommand ShowLyricsCommand { get; }
     public ICommand AddFilesCommand { get; }
     public ICommand ConnectPlexCommand { get; }
     public ICommand MoveUpCommand { get; }
@@ -369,6 +427,13 @@ internal sealed class MainWindowViewModel : INotifyPropertyChanged
         MuteCommand = new RelayCommand(_ => IsMuted = !IsMuted);
         ToggleLyricsCommand = new RelayCommand(_ => IsLyricsVisible = !IsLyricsVisible);
         ToggleQueueCommand = new RelayCommand(_ => IsQueueVisible = !IsQueueVisible);
+        ShowNowPlayingCommand = new RelayCommand(_ =>
+        {
+            IsQueueVisible = false;
+            IsLyricsVisible = false;
+        });
+        ShowQueueCommand = new RelayCommand(_ => IsQueueVisible = true);
+        ShowLyricsCommand = new RelayCommand(_ => IsLyricsVisible = true);
         AddFilesCommand = new RelayCommand(_ => AddFilesRequested?.Invoke(this, EventArgs.Empty));
         ConnectPlexCommand = new RelayCommand(_ => ConnectPlexRequested?.Invoke(this, EventArgs.Empty));
         MoveUpCommand = new RelayCommand(_ => MoveUpRequested?.Invoke(this, EventArgs.Empty), _ => CanMoveUp);
@@ -418,24 +483,34 @@ internal sealed class MainWindowViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(QueueCount));
         OnPropertyChanged(nameof(CanMoveUp));
         OnPropertyChanged(nameof(CanMoveDown));
-        OnPropertyChanged(nameof(CanNavigateNext));
     }
 
-    public void UpdateSelectedTrackCapabilities()
+    public void SetNavigationCapabilities(bool canNavigatePrevious, bool canNavigateNext)
     {
+        if (_canNavigatePrevious != canNavigatePrevious)
+        {
+            _canNavigatePrevious = canNavigatePrevious;
+            OnPropertyChanged(nameof(CanNavigatePrevious));
+        }
+
+        if (_canNavigateNext != canNavigateNext)
+        {
+            _canNavigateNext = canNavigateNext;
+            OnPropertyChanged(nameof(CanNavigateNext));
+        }
+    }
+
+    public void UpdateSelectedTrackCapabilities(int selectedQueueIndex)
+    {
+        if (_selectedQueueIndex != selectedQueueIndex)
+        {
+            _selectedQueueIndex = selectedQueueIndex;
+        }
+
         OnPropertyChanged(nameof(CanPlaySelected));
         OnPropertyChanged(nameof(CanMoveUp));
         OnPropertyChanged(nameof(CanMoveDown));
         OnPropertyChanged(nameof(CanRemove));
-        OnPropertyChanged(nameof(CanNavigatePrevious));
-        OnPropertyChanged(nameof(CanNavigateNext));
-    }
-
-    private int GetSelectedIndex()
-    {
-        // This would need to be implemented based on actual queue state
-        // For now return -1 to indicate not found
-        return -1;
     }
 
     public void SetAmbientColors(Color primary, Color secondary)
@@ -473,13 +548,6 @@ internal enum SourceFilter
     All,
     Plex,
     Local
-}
-
-internal enum RepeatMode
-{
-    Off,
-    All,
-    One
 }
 
 internal sealed class RelayCommand : ICommand
