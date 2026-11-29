@@ -53,6 +53,7 @@ Before frontend, visual design, or UX work, check the repository's [`skills/`](.
 
 * [`Frontend.Design.Skills.md`](./skills/Frontend.Design.Skills.md) for product-specific visual direction and design critique.
 * [`UI-UX-Pro-Max.Skills.md`](./skills/UI-UX-Pro-Max.Skills.md) for accessibility, interaction, responsive layout, and UX guidance.
+* [`modern-web-guidance`](./skills/modern-web-guidance/SKILL.md) for modern web platform best practices (HTML/CSS/JS, accessibility, performance, security, forms, dialogs, dark mode, anchor positioning, view transitions, scroll-driven animations, web components, passkeys, built-in AI, WebAssembly, and more). **MANDATORY: Execute FIRST for all HTML/CSS and client-side JS tasks.** Do NOT skip — web APIs evolve rapidly and training weights contain obsolete patterns.
 
 Use these references when relevant, while following the user's brief and the project's existing framework and design patterns. Verify that recommendations apply to the native Avalonia UI rather than copying web-specific guidance directly.
 
