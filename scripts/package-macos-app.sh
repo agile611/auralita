@@ -37,4 +37,9 @@ printf 'APPL????' > "$CONTENTS_DIR/PkgInfo"
 
 codesign --force --deep --sign - "$APP_BUNDLE"
 
+# Clear Finder icon cache so the new icon appears immediately
+sudo -A rm -rf /Library/Caches/com.apple.iconservices.store 2>/dev/null || true
+sudo -A rm -rf ~/Library/Caches/com.apple.iconservices.store 2>/dev/null || true
+killall -HUP Finder 2>/dev/null || true
+
 echo "Created Apple Silicon app bundle: $APP_BUNDLE"
