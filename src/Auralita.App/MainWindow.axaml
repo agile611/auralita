@@ -180,45 +180,6 @@
             </Grid>
           </StackPanel>
 
-          <!-- Bottom: Status & Actions -->
-          <Border DockPanel.Dock="Bottom" Margin="12,8,12,12" Padding="12"
-                  Background="{StaticResource GlassBackgroundBrush}"
-                  BorderBrush="{StaticResource GlassBorderBrush}"
-                  BorderThickness="1"
-                  CornerRadius="12">
-            <StackPanel Spacing="10">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <Border Width="8" Height="8" CornerRadius="4"
-                        Background="{Binding PlexConnected, Converter={StaticResource BoolToBrushConverter}, ConverterParameter=Success}"
-                        ToolTip.Tip="{Binding PlexConnected, Converter={StaticResource BoolToStringConverter}, ConverterParameter=Plex Connected|Plex Not Connected}" />
-                <TextBlock Classes="caption"
-                           Text="{Binding PlexConnected, Converter={StaticResource BoolToStringConverter}, ConverterParameter=Plex Connected|Plex Not Connected}"
-                           VerticalAlignment="Center" />
-              </StackPanel>
-              <Button Classes="accent" HorizontalAlignment="Stretch"
-                      Command="{Binding ConnectPlexCommand}"
-                      ToolTip.Tip="{Binding PlexConnected, Converter={StaticResource BoolToStringConverter}, ConverterParameter=Manage Plex|Connect Plex}">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-                  <Path Width="16" Height="16" Stretch="Uniform"
-                        Fill="{StaticResource AccentForegroundBrush}"
-                        Data="{StaticResource PlexGeometry}" />
-                  <TextBlock Text="{Binding PlexConnected, Converter={StaticResource BoolToStringConverter}, ConverterParameter=Manage Plex|Connect Plex}"
-                             VerticalAlignment="Center" />
-                </StackPanel>
-              </Button>
-              <Button Classes="quiet" HorizontalAlignment="Stretch"
-                      Command="{Binding AddFilesCommand}"
-                      ToolTip.Tip="Open local audio files">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-                  <Path Width="16" Height="16" Stretch="Uniform"
-                        Fill="{StaticResource TextSecondaryBrush}"
-                        Data="{StaticResource FolderGeometry}" />
-                  <TextBlock Text="Open Files" VerticalAlignment="Center" />
-                </StackPanel>
-              </Button>
-            </StackPanel>
-          </Border>
-
           <!-- Version Footer -->
           <TextBlock DockPanel.Dock="Bottom" Classes="caption"
                      HorizontalAlignment="Center"
@@ -366,7 +327,8 @@
                    SelectionChanged="OnSelectionChanged"
                    Background="Transparent"
                    BorderThickness="0"
-                   Padding="0,0,0,8">
+                   Padding="0,0,0,8"
+                   DoubleTapped="OnTrackListDoubleTapped">
               <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
                   <VirtualizingStackPanel />
@@ -669,7 +631,8 @@
                          Grid.Row="1"
                          Background="Transparent"
                          BorderThickness="0"
-                         Padding="0">
+                         Padding="0"
+                         DoubleTapped="OnTrackListDoubleTapped">
                   <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
                       <VirtualizingStackPanel />

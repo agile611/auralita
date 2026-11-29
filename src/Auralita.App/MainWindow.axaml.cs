@@ -505,6 +505,14 @@ public partial class MainWindow : Window
         UpdatePlaybackControls();
     }
 
+    private void OnTrackListDoubleTapped(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel!.SelectedTrack is { } selected)
+        {
+            PlayTrack(selected.Entry);
+        }
+    }
+
     private void MoveSelected(int offset)
     {
         if (_viewModel?.SelectedTrack is not QueueTrackViewModel selected)

@@ -5,6 +5,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PublishAot>true</PublishAot>
     <RootNamespace>Auralita.App</RootNamespace>
+    <AssemblyTitle>Auralita Music Player</AssemblyTitle>
+    <AssemblyProduct>Auralita Music Player</AssemblyProduct>
+    <AssemblyDescription>A native cross-platform music player for Plex and local audio</AssemblyDescription>
     <MacAudioBridgeArchitecture Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">arm64</MacAudioBridgeArchitecture>
     <MacAudioBridgeArchitecture Condition="'$(RuntimeIdentifier)' == 'osx-x64'">x86_64</MacAudioBridgeArchitecture>
     <MacAudioBridgeArchitecture Condition="'$(MacAudioBridgeArchitecture)' == '' and '$(NETCoreSdkRuntimeIdentifier)' == 'osx-x64'">x86_64</MacAudioBridgeArchitecture>
