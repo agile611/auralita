@@ -9,11 +9,7 @@ MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
 ICONSET_DIR="$ROOT/artifacts/Auralita.iconset"
 
-if [ -x "$ROOT/.tooling/dotnet/dotnet" ]; then
-    DOTNET="$ROOT/.tooling/dotnet/dotnet"
-else
-    DOTNET=dotnet
-fi
+DOTNET=dotnet
 
 "$DOTNET" publish "$ROOT/src/Auralita.App/Auralita.App.csproj" \
     --configuration Release \

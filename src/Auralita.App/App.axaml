@@ -5,45 +5,45 @@
     RequestedThemeVariant="Dark">
   <Application.Resources>
     <ResourceDictionary>
-      <!-- Core Dark Theme Colors -->
-      <SolidColorBrush x:Key="AppBackgroundBrush" Color="#17151B" />
-      <SolidColorBrush x:Key="SurfaceBrush" Color="#211E26" />
-      <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#2B2731" />
-      <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#36313E" />
-      <SolidColorBrush x:Key="BorderBrush" Color="#403A48" />
-      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F4F0F7" />
-      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#B8AFBF" />
-      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#8A8494" />
+      <!-- Core Dark Theme Colors - Deeper Charcoal/Slate Palette -->
+      <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0D0C10" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#141218" />
+      <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#1C1A20" />
+      <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#25222C" />
+      <SolidColorBrush x:Key="BorderBrush" Color="#2E2A38" />
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F0EDF3" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#B0ACB8" />
+      <SolidColorBrush x:Key="TextTertiaryBrush" Color="#7A7684" />
       <SolidColorBrush x:Key="AccentBrush" Color="#B49ADA" />
       <SolidColorBrush x:Key="AccentHoverBrush" Color="#C8B3E8" />
-      <SolidColorBrush x:Key="AccentForegroundBrush" Color="#211A2B" />
-      <SolidColorBrush x:Key="AccentSoftBrush" Color="#3B3148" />
-      <SolidColorBrush x:Key="PlayerTrackBrush" Color="#393440" />
+      <SolidColorBrush x:Key="AccentForegroundBrush" Color="#0D0A10" />
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#2D2638" />
+      <SolidColorBrush x:Key="PlayerTrackBrush" Color="#2A2632" />
       <SolidColorBrush x:Key="CoralBrush" Color="#E9A08B" />
 
-      <!-- Liquid Glass / Acrylic Colors -->
-      <SolidColorBrush x:Key="GlassBackgroundBrush" Color="#1E1926CC" />
-      <SolidColorBrush x:Key="GlassBackgroundHoverBrush" Color="#2A233699" />
-      <SolidColorBrush x:Key="GlassBorderBrush" Color="#33FFFFFF" />
-      <SolidColorBrush x:Key="GlassBorderStrongBrush" Color="#4DFFFFFF" />
-      <SolidColorBrush x:Key="GlassSpecularBrush" Color="#1AFFFFFF" />
-      <SolidColorBrush x:Key="GlassShadowBrush" Color="#33000000" />
+      <!-- Liquid Glass / Acrylic Colors - Refined -->
+      <SolidColorBrush x:Key="GlassBackgroundBrush" Color="#141218CC" />
+      <SolidColorBrush x:Key="GlassBackgroundHoverBrush" Color="#1E1A2699" />
+      <SolidColorBrush x:Key="GlassBorderBrush" Color="#26FFFFFF" />
+      <SolidColorBrush x:Key="GlassBorderStrongBrush" Color="#3DFFFFFF" />
+      <SolidColorBrush x:Key="GlassSpecularBrush" Color="#14FFFFFF" />
+      <SolidColorBrush x:Key="GlassShadowBrush" Color="#40000000" />
 
       <!-- Sidebar Colors -->
-      <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#1A171FCC" />
-      <SolidColorBrush x:Key="SidebarItemHoverBrush" Color="#2D2638" />
-      <SolidColorBrush x:Key="SidebarItemActiveBrush" Color="#3D334D" />
-      <SolidColorBrush x:Key="SidebarBorderBrush" Color="#2A2438" />
+      <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#100E14CC" />
+      <SolidColorBrush x:Key="SidebarItemHoverBrush" Color="#221F2A" />
+      <SolidColorBrush x:Key="SidebarItemActiveBrush" Color="#2D2838" />
+      <SolidColorBrush x:Key="SidebarBorderBrush" Color="#221E2A" />
 
       <!-- Transport Bar Colors -->
-      <SolidColorBrush x:Key="TransportBackgroundBrush" Color="#1E1926E6" />
-      <SolidColorBrush x:Key="TransportBorderBrush" Color="#33FFFFFF" />
-      <SolidColorBrush x:Key="LCDBackgroundBrush" Color="#1A161FCC" />
-      <SolidColorBrush x:Key="LCDBorderBrush" Color="#26FFFFFF" />
+      <SolidColorBrush x:Key="TransportBackgroundBrush" Color="#100E14E6" />
+      <SolidColorBrush x:Key="TransportBorderBrush" Color="#26FFFFFF" />
+      <SolidColorBrush x:Key="LCDBackgroundBrush" Color="#0D0A10CC" />
+      <SolidColorBrush x:Key="LCDBorderBrush" Color="#1FFFFFFF" />
 
       <!-- Now Playing Card -->
-      <SolidColorBrush x:Key="NowPlayingCardBrush" Color="#1E1926" />
-      <SolidColorBrush x:Key="NowPlayingCardBorderBrush" Color="#2A2438" />
+      <SolidColorBrush x:Key="NowPlayingCardBrush" Color="#141218" />
+      <SolidColorBrush x:Key="NowPlayingCardBorderBrush" Color="#221E2A" />
 
       <!-- Ambient Glow (set dynamically from artwork) -->
       <SolidColorBrush x:Key="AmbientPrimaryBrush" Color="#3D2B5A" />
@@ -127,6 +127,7 @@
       <Setter Property="HorizontalContentAlignment" Value="Left" />
       <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}" />
       <Setter Property="Margin" Value="8,2" />
+      <Setter Property="RenderTransformOrigin" Value="0,0.5" />
       <Setter Property="Template">
         <ControlTemplate>
           <Border
@@ -134,7 +135,11 @@
               Background="{TemplateBinding Background}"
               BorderBrush="{TemplateBinding BorderBrush}"
               BorderThickness="{TemplateBinding BorderThickness}"
-              CornerRadius="{TemplateBinding CornerRadius}">
+              CornerRadius="{TemplateBinding CornerRadius}"
+              RenderTransformOrigin="0,0.5">
+            <Border.RenderTransform>
+              <TranslateTransform X="0" />
+            </Border.RenderTransform>
             <Border.Transitions>
               <Transitions>
                 <BrushTransition Property="Background" Duration="0:0:0.12" />
@@ -154,9 +159,15 @@
     </Style>
     <Style Selector="Button.sidebar-item:pointerover /template/ Border#PART_Border">
       <Setter Property="Background" Value="{StaticResource SidebarItemHoverBrush}" />
+      <Setter Property="RenderTransform">
+        <TranslateTransform X="4" />
+      </Setter>
     </Style>
     <Style Selector="Button.sidebar-item:pressed /template/ Border#PART_Border">
       <Setter Property="Background" Value="{StaticResource SidebarItemActiveBrush}" />
+      <Setter Property="RenderTransform">
+        <TranslateTransform X="2" />
+      </Setter>
     </Style>
     <Style Selector="Button.sidebar-item.active /template/ Border#PART_Border">
       <Setter Property="Background" Value="{StaticResource SidebarItemActiveBrush}" />
@@ -296,12 +307,46 @@
       <Setter Property="CornerRadius" Value="16" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border
+              Name="PART_Border"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+              RenderTransformOrigin="0.5,0.5">
+            <Border.RenderTransform>
+              <ScaleTransform ScaleX="1" ScaleY="1" />
+            </Border.RenderTransform>
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.1" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter
+                Name="PART_ContentPresenter"
+                Content="{TemplateBinding Content}"
+                ContentTemplate="{TemplateBinding ContentTemplate}"
+                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                Padding="{TemplateBinding Padding}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
     </Style>
     <Style Selector="Button.icon:pointerover /template/ Border#PART_Border">
       <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
+      <Setter Property="RenderTransform">
+        <ScaleTransform ScaleX="1.05" ScaleY="1.05" />
+      </Setter>
     </Style>
     <Style Selector="Button.icon:pressed /template/ Border#PART_Border">
       <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+      <Setter Property="RenderTransform">
+        <ScaleTransform ScaleX="0.95" ScaleY="0.95" />
+      </Setter>
     </Style>
 
     <!-- Transport Bar Buttons -->
@@ -312,12 +357,43 @@
       <Setter Property="CornerRadius" Value="16" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border
+              Name="PART_Border"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+              RenderTransformOrigin="0.5,0.5">
+            <Border.RenderTransform>
+              <ScaleTransform ScaleX="1" ScaleY="1" />
+            </Border.RenderTransform>
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.1" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter
+                Name="PART_ContentPresenter"
+                Content="{TemplateBinding Content}"
+                ContentTemplate="{TemplateBinding ContentTemplate}"
+                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                Padding="{TemplateBinding Padding}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
     </Style>
     <Style Selector="Button.transport:pointerover /template/ Border#PART_Border">
       <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
     </Style>
     <Style Selector="Button.transport:pressed /template/ Border#PART_Border">
       <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+      <Setter Property="RenderTransform">
+        <ScaleTransform ScaleX="0.92" ScaleY="0.92" />
+      </Setter>
     </Style>
     <Style Selector="Button.transport-play">
       <Setter Property="Background" Value="{StaticResource CoralBrush}" />
@@ -326,10 +402,46 @@
       <Setter Property="MinWidth" Value="56" />
       <Setter Property="MinHeight" Value="56" />
       <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border
+              Name="PART_Border"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="{TemplateBinding CornerRadius}"
+              RenderTransformOrigin="0.5,0.5">
+            <Border.RenderTransform>
+              <ScaleTransform ScaleX="1" ScaleY="1" />
+            </Border.RenderTransform>
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.1" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.1" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter
+                Name="PART_ContentPresenter"
+                Content="{TemplateBinding Content}"
+                ContentTemplate="{TemplateBinding ContentTemplate}"
+                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                Padding="{TemplateBinding Padding}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
     </Style>
     <Style Selector="Button.transport-play:pointerover /template/ Border#PART_Border">
       <Setter Property="Background" Value="#F0B098" />
       <Setter Property="BorderBrush" Value="#F0B098" />
+    </Style>
+    <Style Selector="Button.transport-play:pressed /template/ Border#PART_Border">
+      <Setter Property="Background" Value="#E09880" />
+      <Setter Property="BorderBrush" Value="#E09880" />
+      <Setter Property="RenderTransform">
+        <ScaleTransform ScaleX="0.95" ScaleY="0.95" />
+      </Setter>
     </Style>
 
     <!-- LCD Now Playing Pill -->
@@ -398,7 +510,11 @@
               CornerRadius="10"
               Background="{TemplateBinding Background}"
               BorderBrush="{TemplateBinding BorderBrush}"
-              BorderThickness="{TemplateBinding BorderThickness}">
+              BorderThickness="{TemplateBinding BorderThickness}"
+              RenderTransformOrigin="0.5,0.5">
+            <Border.RenderTransform>
+              <ScaleTransform ScaleX="1" ScaleY="1" />
+            </Border.RenderTransform>
             <Border.Transitions>
               <Transitions>
                 <BrushTransition Property="Background" Duration="0:0:0.12" />
@@ -415,15 +531,17 @@
         </ControlTemplate>
       </Setter>
     </Style>
-    <Style Selector="ListBoxItem:pointerover">
+    <Style Selector="ListBoxItem:pointerover /template/ Border#PART_Border">
       <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
     </Style>
-    <Style Selector="ListBoxItem:selected">
+    <Style Selector="ListBoxItem:selected /template/ Border#PART_Border">
       <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
     </Style>
-    <Style Selector="ListBoxItem:selected:pointerover">
+    <Style Selector="ListBoxItem:selected:pointerover /template/ Border#PART_Border">
       <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+      <Setter Property="RenderTransform">
+        <ScaleTransform ScaleX="1.005" ScaleY="1.005" />
+      </Setter>
     </Style>
 
     <!-- Slider (Volume) -->

@@ -525,6 +525,42 @@ internal sealed class MainWindowViewModel : INotifyPropertyChanged
         AmbientSecondaryColor = Color.Parse("#2A1F42");
     }
 
+    public void UpdatePlaybackProgressBatch(TimeSpan elapsedTime, TimeSpan duration, double seekFraction, bool hasDuration)
+    {
+        var changed = false;
+        
+        if (_elapsedTime != elapsedTime)
+        {
+            _elapsedTime = elapsedTime;
+            changed = true;
+        }
+        
+        if (_duration != duration)
+        {
+            _duration = duration;
+            changed = true;
+        }
+        
+        var clampedSeek = Math.Clamp(seekFraction, 0, 1);
+        if (Math.Abs(_seekFraction - clampedSeek) >= 0.0001)
+        {
+            _seekFraction = clampedSeek;
+            changed = true;
+        }
+        
+        if (changed)
+        {
+            OnPropertyChanged(nameof(ElapsedTime));
+            OnPropertyChanged(nameof(ElapsedTimeText));
+            OnPropertyChanged(nameof(Duration));
+            OnPropertyChanged(nameof(DurationText));
+            OnPropertyChanged(nameof(RemainingTimeText));
+            OnPropertyChanged(nameof(ProgressFraction));
+            OnPropertyChanged(nameof(SeekFraction));
+            OnPropertyChanged(nameof(CanSeek));
+        }
+    }
+
     private static string FormatTime(TimeSpan time)
     {
         var totalSeconds = Math.Max(0, (int)time.TotalSeconds);

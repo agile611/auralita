@@ -316,45 +316,18 @@
         </DockPanel>
       </Border>
 
-      <!-- ========== TOP NOW-PLAYING / UTILITY BAR ========== -->
+      <!-- ========== TOP UTILITY BAR (Volume + Queue/Lyrics Toggles) ========== -->
       <Border Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2"
               Classes="glass glass-thin"
-              Height="64"
+              Height="56"
               VerticalAlignment="Top"
               Margin="0,0,0,0">
-        <Grid ColumnDefinitions="*,Auto,*">
-          <!-- Center: Now Playing Capsule -->
-          <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                  MaxWidth="400" Height="44" CornerRadius="8"
-                  Background="{StaticResource LCDBackgroundBrush}"
-                  BorderBrush="{StaticResource LCDBorderBrush}"
-                  BorderThickness="1"
-                  Padding="8,4">
-            <Grid ColumnDefinitions="36,*" ColumnSpacing="10" VerticalAlignment="Center">
-              <!-- Track Artwork (32x32) -->
-              <Border Grid.Column="0" Width="32" Height="32" CornerRadius="6" ClipToBounds="True"
-                      Background="{StaticResource SurfaceRaisedBrush}">
-                <Image Source="{Binding ActiveTrackArtwork}" Stretch="UniformToFill" />
-              </Border>
-
-              <!-- Track Info -->
-              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" MinWidth="0">
-                <TextBlock Text="{Binding ActiveTrackTitle}"
-                           FontWeight="SemiBold"
-                           FontSize="13"
-                           TextTrimming="CharacterEllipsis"
-                           MaxWidth="280" />
-                <TextBlock Text="{Binding ActiveTrackArtist, Converter={StaticResource TrackDetailConverter}, ConverterParameter=Artist}"
-                           Classes="caption"
-                           TextTrimming="CharacterEllipsis"
-                           MaxWidth="280" />
-              </StackPanel>
-
-            </Grid>
-          </Border>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <!-- Left: Window title / empty space for drag -->
+          <Border Grid.Column="0" Background="Transparent" />
 
           <!-- Right: Volume + Queue/Lyrics Toggles -->
-          <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="6" Margin="0,0,8,0">
+          <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="6" Margin="0,0,16,0">
             <!-- Mute -->
             <Button Classes="icon"
                     Command="{Binding MuteCommand}"
@@ -405,100 +378,6 @@
             </Button>
           </StackPanel>
         </Grid>
-      </Border>
-
-      <!-- ========== BOTTOM PLAYER CONTROLS AND SEEK BAR ========== -->
-      <Border Grid.Row="2" Grid.Column="1"
-              Classes="glass"
-              Margin="16,0,8,12"
-              Padding="12,8">
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
-          <StackPanel Orientation="Horizontal"
-                      HorizontalAlignment="Center"
-                      VerticalAlignment="Center"
-                      Spacing="8">
-            <Button Classes="icon transport"
-                    Command="{Binding ShuffleCommand}"
-                    IsEnabled="{Binding QueueCount, Converter={StaticResource IntToBoolConverter}}"
-                    ToolTip.Tip="Shuffle"
-                    Width="32" Height="32">
-              <Path Width="18" Height="18" Stretch="Uniform"
-                    Fill="{Binding IsShuffle, Converter={StaticResource BoolToBrushConverter}, ConverterParameter=Shuffle}"
-                    Data="{StaticResource ShuffleGeometry}" />
-            </Button>
-            <Button Classes="transport"
-                    Command="{Binding PreviousCommand}"
-                    ToolTip.Tip="Previous track"
-                    Width="32" Height="32">
-              <Path Width="18" Height="18" Stretch="Uniform" Fill="{StaticResource TextPrimaryBrush}"
-                    Data="{StaticResource PreviousGeometry}" />
-            </Button>
-            <Button Classes="transport transport-play"
-                    Command="{Binding TogglePlayPauseCommand}"
-                    ToolTip.Tip="{Binding IsPlaying, Converter={StaticResource BoolToStringConverter}, ConverterParameter=PlayPause}"
-                    Width="48" Height="48">
-              <Grid>
-                <Path Width="18" Height="18" Stretch="Uniform"
-                      Fill="#18141E"
-                      IsVisible="{Binding IsPlaying, Converter={StaticResource BoolToInverseConverter}}"
-                      Data="{StaticResource PlayGeometry}" />
-                <Path Width="18" Height="18" Stretch="Uniform"
-                      Fill="#18141E"
-                      IsVisible="{Binding IsPlaying}"
-                      Data="{StaticResource PauseGeometry}" />
-              </Grid>
-            </Button>
-            <Button Classes="transport"
-                    Command="{Binding NextCommand}"
-                    ToolTip.Tip="Next track"
-                    Width="32" Height="32">
-              <Path Width="18" Height="18" Stretch="Uniform" Fill="{StaticResource TextPrimaryBrush}"
-                    Data="{StaticResource NextGeometry}" />
-            </Button>
-            <Button Classes="icon transport"
-                    Command="{Binding StopCommand}"
-                    IsEnabled="{Binding HasActiveTrack}"
-                    ToolTip.Tip="Stop"
-                    Width="32" Height="32">
-              <Path Width="16" Height="16" Stretch="Uniform" Fill="{StaticResource TextPrimaryBrush}"
-                    Data="{StaticResource StopGeometry}" />
-            </Button>
-            <Button Classes="icon transport"
-                    Command="{Binding RepeatCommand}"
-                    ToolTip.Tip="{Binding RepeatMode, Converter={StaticResource RepeatModeToTooltipConverter}}"
-                    Width="32" Height="32">
-              <Path Width="18" Height="18" Stretch="Uniform"
-                    Fill="{Binding RepeatMode, Converter={StaticResource RepeatModeToBrushConverter}}"
-                    Data="{Binding RepeatMode, Converter={StaticResource RepeatModeToPathConverter}}" />
-            </Button>
-          </StackPanel>
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" MaxWidth="620" MinWidth="300">
-            <TextBlock Grid.Column="0"
-                       Text="{Binding ElapsedTimeText}"
-                       Classes="mono lcd"
-                       FontSize="11"
-                       VerticalAlignment="Center" />
-            <Slider x:Name="ProgressSlider"
-                    Grid.Column="1"
-                    Minimum="0"
-                    Maximum="1"
-                    Value="{Binding SeekFraction, Mode=TwoWay}"
-                    IsEnabled="{Binding CanSeek}"
-                    PointerPressed="OnProgressPointerPressed"
-                    PointerReleased="OnProgressPointerReleased"
-                    PointerCaptureLost="OnProgressPointerCaptureLost"
-                    KeyDown="OnProgressKeyDown"
-                    KeyUp="OnProgressKeyUp"
-                    MinWidth="220"
-                    VerticalAlignment="Center"
-                    ToolTip.Tip="Seek" />
-            <TextBlock Grid.Column="2"
-                       Text="{Binding DurationText}"
-                       Classes="mono lcd"
-                       FontSize="11"
-                       VerticalAlignment="Center" />
-          </Grid>
-        </StackPanel>
       </Border>
 
       <!-- ========== MAIN CONTENT CANVAS ========== -->
@@ -895,18 +774,18 @@
                           IsVisible="{Binding IsLyricsVisible}"
                           Opacity="{Binding IsLyricsVisible, Converter={StaticResource BoolToOpacityConverter}}"
                           HorizontalScrollBarVisibility="Disabled"
-                          VerticalScrollBarVisibility="Auto">
+                          VerticalScrollBarVisibility="Auto"
+                          Padding="0,0,16,0">
               <ScrollViewer.Transitions>
                 <Transitions>
                   <DoubleTransition Property="Opacity" Duration="0:0:0.14" />
                 </Transitions>
               </ScrollViewer.Transitions>
-              <StackPanel Spacing="16">
+              <StackPanel Spacing="16" Margin="4,0,4,0">
                 <TextBlock Classes="eyebrow" Margin="4,0,0,8" Text="LYRICS" />
                 <TextBlock x:Name="LyricsText"
                            FontSize="15"
                            LineHeight="26"
-                           
                            TextWrapping="Wrap"
                            Text="No lyrics available for this track." />
               </StackPanel>
@@ -921,6 +800,198 @@
                   CornerRadius="10">
             <TextBlock x:Name="StatusText" Classes="caption" Text="{Binding StatusText}" TextWrapping="Wrap" />
           </Border>
+        </Grid>
+      </Border>
+
+      <!-- ========== BOTTOM PLAYER DOCK (Full Width) ========== -->
+      <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
+              Classes="glass"
+              Margin="0,0,0,0"
+              Padding="16,10,16,14"
+              Background="{StaticResource TransportBackgroundBrush}"
+              BorderBrush="{StaticResource TransportBorderBrush}"
+              BorderThickness="0,1,0,0">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="24">
+          <!-- Left: Track Metadata -->
+          <Border Grid.Column="0"
+                  VerticalAlignment="Center"
+                  Margin="0,0,0,0"
+                  IsVisible="{Binding HasActiveTrack}">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+              <!-- Artwork Thumbnail (48x48) -->
+              <Border Grid.Column="0" Width="48" Height="48" CornerRadius="6" ClipToBounds="True"
+                      Background="{StaticResource SurfaceRaisedBrush}"
+                      BoxShadow="0 4 16 -4 #33000000">
+                <Grid>
+                  <Image Source="{Binding ActiveTrackArtwork}" Stretch="UniformToFill"
+                         IsVisible="{Binding ActiveTrackArtwork, Converter={StaticResource BoolToInverseConverter}, ConverterParameter=Inverse}" />
+                  <!-- Placeholder when no artwork -->
+                  <Viewbox Width="24" Height="24" Stretch="Uniform"
+                           IsVisible="{Binding ActiveTrackArtwork, Converter={StaticResource BoolToInverseConverter}}">
+                    <Canvas Width="64" Height="64">
+                      <Path Data="M 25,5 L 39,5 L 49,23 L 32,60 L 15,23 Z" Fill="#65459B" Stroke="#35234F" StrokeThickness="1.5" />
+                      <Path Data="M 25,5 L 32,23 L 15,23 Z" Fill="#B49ADA" />
+                      <Path Data="M 39,5 L 32,23 L 49,23 Z" Fill="#8B6ABD" />
+                      <Path Data="M 15,23 L 32,23 L 32,60 Z" Fill="#7756AA" />
+                      <Path Data="M 32,23 L 49,23 L 32,60 Z" Fill="#50367F" />
+                      <Path Data="M 28,12 L 32,9 L 36,12 L 32,16 Z" Fill="#E9A08B" />
+                    </Canvas>
+                  </Viewbox>
+                </Grid>
+              </Border>
+
+              <!-- Track Info -->
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" MinWidth="0">
+                <TextBlock Text="{Binding ActiveTrackTitle}"
+                           FontWeight="SemiBold"
+                           FontSize="13"
+                           TextTrimming="CharacterEllipsis"
+                           MaxWidth="280" />
+                <TextBlock Text="{Binding ActiveTrackArtist, Converter={StaticResource TrackDetailConverter}, ConverterParameter=Artist}"
+                           Classes="caption"
+                           TextTrimming="CharacterEllipsis"
+                           MaxWidth="280" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- Center: Transport Controls + Progress Bar -->
+          <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+              <!-- Transport Buttons -->
+              <StackPanel Orientation="Horizontal"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Spacing="10">
+                <Button Classes="icon transport"
+                        Command="{Binding ShuffleCommand}"
+                        IsEnabled="{Binding QueueCount, Converter={StaticResource IntToBoolConverter}}"
+                        ToolTip.Tip="Shuffle"
+                        Width="32" Height="32">
+                  <Path Width="18" Height="18" Stretch="Uniform"
+                        Fill="{Binding IsShuffle, Converter={StaticResource BoolToBrushConverter}, ConverterParameter=Shuffle}"
+                        Data="{StaticResource ShuffleGeometry}" />
+                </Button>
+                <Button Classes="transport"
+                        Command="{Binding PreviousCommand}"
+                        ToolTip.Tip="Previous track"
+                        Width="36" Height="36">
+                  <Path Width="20" Height="20" Stretch="Uniform" Fill="{StaticResource TextPrimaryBrush}"
+                        Data="{StaticResource PreviousGeometry}" />
+                </Button>
+                <Button Classes="transport transport-play"
+                        Command="{Binding TogglePlayPauseCommand}"
+                        ToolTip.Tip="{Binding IsPlaying, Converter={StaticResource BoolToStringConverter}, ConverterParameter=PlayPause}"
+                        Width="56" Height="56">
+                  <Grid>
+                    <Path Width="22" Height="22" Stretch="Uniform"
+                          Fill="#18141E"
+                          IsVisible="{Binding IsPlaying, Converter={StaticResource BoolToInverseConverter}}"
+                          Data="{StaticResource PlayGeometry}" />
+                    <Path Width="22" Height="22" Stretch="Uniform"
+                          Fill="#18141E"
+                          IsVisible="{Binding IsPlaying}"
+                          Data="{StaticResource PauseGeometry}" />
+                  </Grid>
+                </Button>
+                <Button Classes="transport"
+                        Command="{Binding NextCommand}"
+                        ToolTip.Tip="Next track"
+                        Width="36" Height="36">
+                  <Path Width="20" Height="20" Stretch="Uniform" Fill="{StaticResource TextPrimaryBrush}"
+                        Data="{StaticResource NextGeometry}" />
+                </Button>
+                <Button Classes="icon transport"
+                        Command="{Binding RepeatCommand}"
+                        ToolTip.Tip="{Binding RepeatMode, Converter={StaticResource RepeatModeToTooltipConverter}}"
+                        Width="32" Height="32">
+                  <Path Width="18" Height="18" Stretch="Uniform"
+                        Fill="{Binding RepeatMode, Converter={StaticResource RepeatModeToBrushConverter}}"
+                        Data="{Binding RepeatMode, Converter={StaticResource RepeatModeToPathConverter}}" />
+                </Button>
+              </StackPanel>
+
+              <!-- Progress Bar with Timestamps -->
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" MaxWidth="700" MinWidth="320">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding ElapsedTimeText}"
+                           Classes="mono lcd"
+                           FontSize="11"
+                           VerticalAlignment="Center" />
+                <Slider x:Name="ProgressSlider"
+                        Grid.Column="1"
+                        Minimum="0"
+                        Maximum="1"
+                        Value="{Binding SeekFraction, Mode=TwoWay}"
+                        IsEnabled="{Binding CanSeek}"
+                        PointerPressed="OnProgressPointerPressed"
+                        PointerReleased="OnProgressPointerReleased"
+                        PointerCaptureLost="OnProgressPointerCaptureLost"
+                        KeyDown="OnProgressKeyDown"
+                        KeyUp="OnProgressKeyUp"
+                        MinWidth="280"
+                        VerticalAlignment="Center"
+                        ToolTip.Tip="Seek" />
+                <TextBlock Grid.Column="2"
+                           Text="{Binding DurationText}"
+                           Classes="mono lcd"
+                           FontSize="11"
+                           VerticalAlignment="Center" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Right: Volume + Queue/Lyrics Toggles -->
+          <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="6">
+            <!-- Mute -->
+            <Button Classes="icon"
+                    Command="{Binding MuteCommand}"
+                    ToolTip.Tip="{Binding IsMuted, Converter={StaticResource BoolToStringConverter}, ConverterParameter=MutePath}"
+                    Width="36" Height="36">
+              <Grid>
+                <Path Width="18" Height="18" Stretch="Uniform" Fill="{StaticResource TextPrimaryBrush}"
+                      Data="{StaticResource VolumeGeometry}" />
+                <Path Width="18" Height="18" Stretch="Uniform"
+                      IsVisible="{Binding IsMuted, Converter={StaticResource BoolToInverseConverter}}"
+                      Fill="Transparent"
+                      Stroke="{StaticResource TextPrimaryBrush}"
+                      StrokeThickness="1.8"
+                      Data="{StaticResource VolumeWavesGeometry}" />
+                <Path Width="18" Height="18" Stretch="Uniform"
+                      IsVisible="{Binding IsMuted}"
+                      Fill="Transparent"
+                      Stroke="{StaticResource TextPrimaryBrush}"
+                      StrokeThickness="2"
+                      Data="{StaticResource MuteGeometry}" />
+              </Grid>
+            </Button>
+            <!-- Volume Slider -->
+            <Slider Minimum="0" Maximum="1"
+                    Value="{Binding Volume, Mode=TwoWay}"
+                    Width="90"
+                    VerticalAlignment="Center"
+                    IsEnabled="{Binding IsMuted, Converter={StaticResource BoolToInverseConverter}}" />
+            <!-- Lyrics Toggle -->
+            <Button Classes="icon"
+                    Command="{Binding ToggleLyricsCommand}"
+                    ToolTip.Tip="Lyrics"
+                    IsEnabled="{Binding HasActiveTrack}"
+                    Width="36" Height="36">
+              <Path Width="18" Height="18" Stretch="Uniform"
+                    Fill="{Binding IsLyricsVisible, Converter={StaticResource BoolToBrushConverter}}"
+                    Data="{StaticResource LyricsGeometry}" />
+            </Button>
+            <!-- Queue Drawer Toggle -->
+            <Button Classes="icon"
+                    Command="{Binding ToggleQueueCommand}"
+                    ToolTip.Tip="Playing Next"
+                    IsEnabled="{Binding QueueCount, Converter={StaticResource IntToBoolConverter}}"
+                    Width="36" Height="36">
+              <Path Width="18" Height="18" Stretch="Uniform"
+                    Fill="{Binding IsQueueVisible, Converter={StaticResource BoolToBrushConverter}}"
+                    Data="{StaticResource QueueGeometry}" />
+            </Button>
+          </StackPanel>
         </Grid>
       </Border>
     </Grid>

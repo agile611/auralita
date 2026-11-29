@@ -7,6 +7,7 @@ namespace Auralita.App;
 internal sealed class PlexArtworkCache : IDisposable
 {
     private const int MaxConcurrentDownloads = 4;
+    private const int MaxCacheEntries = 200;
     private readonly ConcurrentDictionary<string, Lazy<Task<Bitmap?>>> _artwork = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _downloadSlots = new(MaxConcurrentDownloads);
     private readonly CancellationTokenSource _disposeCancellation = new();
@@ -20,6 +21,13 @@ internal sealed class PlexArtworkCache : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(artworkUri);
+        
+        // Evict old entries if cache is full
+        if (_artwork.Count >= MaxCacheEntries)
+        {
+            EvictOldEntries();
+        }
+        
         return _artwork.GetOrAdd(
             artworkUri.AbsoluteUri,
             _ => new Lazy<Task<Bitmap?>>(
@@ -51,6 +59,29 @@ internal sealed class PlexArtworkCache : IDisposable
         }
 
         _disposeCancellation.Dispose();
+    }
+
+    private void EvictOldEntries()
+    {
+        // Simple eviction: remove first 25% of entries
+        var toRemove = _artwork.Count / 4;
+        var removed = 0;
+        foreach (var kvp in _artwork)
+        {
+            if (removed >= toRemove)
+            {
+                break;
+            }
+            if (_artwork.TryRemove(kvp.Key, out var lazyTask) && lazyTask.IsValueCreated)
+            {
+                var task = lazyTask.Value;
+                if (task.IsCompletedSuccessfully)
+                {
+                    task.Result?.Dispose();
+                }
+                removed++;
+            }
+        }
     }
 
     private async Task<Bitmap?> LoadAsync(

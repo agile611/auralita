@@ -1,9 +1,11 @@
 using System.Diagnostics;
+using System.Threading.Tasks;
 using Avalonia.Animation;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Auralita.Core.Domain;
 using Auralita.Core.Plex;
 
@@ -87,9 +89,9 @@ internal sealed class PlexConnectionDialog : Window
         MinHeight = 540;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-        _signInButton.Click += async (_, _) => await SignInAsync();
-        _loadButton.Click += async (_, _) => await LoadSelectedLibraryAsync();
-        _cancelButton.Click += async (_, _) => await CloseAnimatedAsync(null);
+        _signInButton.Click += (_, _) => _ = SignInAsync();
+        _loadButton.Click += (_, _) => _ = LoadSelectedLibraryAsync();
+        _cancelButton.Click += (_, _) => _ = CloseAnimatedAsync(null);
         Opened += OnOpened;
         Closing += OnClosing;
         Closed += (_, _) =>
@@ -161,26 +163,29 @@ internal sealed class PlexConnectionDialog : Window
         _dialogSurface.Opacity = 1;
         if (!string.IsNullOrWhiteSpace(_savedToken))
         {
-            _operationCancellation?.Dispose();
-            _operationCancellation = new CancellationTokenSource();
-            var cancellationToken = _operationCancellation.Token;
-            SetBusy(true, "Preparing Plex connection…");
-            try
+            _ = Task.Run(async () =>
             {
-                await GetClientIdentifierAsync(cancellationToken);
-                await FindLibrariesWithTokenAsync(_savedToken, cancellationToken);
-            }
-            catch (OperationCanceledException)
-            {
-                _status.Text = "Plex discovery was cancelled.";
-            }
-            catch (Exception exception) when (
-                exception is IOException or
-                UnauthorizedAccessException or
-                InvalidOperationException)
-            {
-                _status.Text = $"Could not prepare Plex connection: {exception.Message}";
-            }
+                _operationCancellation?.Dispose();
+                _operationCancellation = new CancellationTokenSource();
+                var cancellationToken = _operationCancellation.Token;
+                await Dispatcher.UIThread.InvokeAsync(() => SetBusy(true, "Preparing Plex connection…"));
+                try
+                {
+                    await GetClientIdentifierAsync(cancellationToken);
+                    await FindLibrariesWithTokenAsync(_savedToken, cancellationToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    await Dispatcher.UIThread.InvokeAsync(() => _status.Text = "Plex discovery was cancelled.");
+                }
+                catch (Exception exception) when (
+                    exception is IOException or
+                    UnauthorizedAccessException or
+                    InvalidOperationException)
+                {
+                    await Dispatcher.UIThread.InvokeAsync(() => _status.Text = $"Could not prepare Plex connection: {exception.Message}");
+                }
+            });
         }
     }
 
@@ -195,7 +200,8 @@ internal sealed class PlexConnectionDialog : Window
         _operationCancellation = new CancellationTokenSource();
         var cancellationToken = _operationCancellation.Token;
         _isSigningIn = true;
-        SetBusy(true, "Requesting a secure Plex sign-in code…");
+        await Dispatcher.UIThread.InvokeAsync(() => SetBusy(true, "Requesting a secure Plex sign-in code…"));
+        
         try
         {
             var clientIdentifier = await GetClientIdentifierAsync(cancellationToken);
@@ -206,39 +212,42 @@ internal sealed class PlexConnectionDialog : Window
             {
                 UseShellExecute = true
             }) ?? throw new InvalidOperationException("Could not open the Plex sign-in page.");
-            SetBusy(true, "Approve Auralita in the Plex browser window…");
+            
+            await Dispatcher.UIThread.InvokeAsync(() => SetBusy(true, "Approve Auralita in the Plex browser window…"));
             var token = await authenticationClient.PollForAuthenticationTokenAsync(
                 pin,
                 cancellationToken: cancellationToken);
             await Task.Run(() => _credentialStore.SetPlexToken(token), cancellationToken);
+            
             _isSigningIn = false;
-            SetBusy(false);
+            await Dispatcher.UIThread.InvokeAsync(() => SetBusy(false));
             await FindLibrariesWithTokenAsync(token, cancellationToken);
         }
         catch (PlexAuthenticationException exception)
         {
             _connectedToken = null;
-            _status.Text = await ClearSavedTokenAsync(exception);
+            var message = await ClearSavedTokenAsync(exception);
+            await Dispatcher.UIThread.InvokeAsync(() => _status.Text = message);
         }
         catch (PlexConnectionException exception)
         {
-            _status.Text = exception.Message;
+            await Dispatcher.UIThread.InvokeAsync(() => _status.Text = exception.Message);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            _status.Text = "Plex sign-in was cancelled.";
+            await Dispatcher.UIThread.InvokeAsync(() => _status.Text = "Plex sign-in was cancelled.");
         }
         catch (Exception exception) when (exception is InvalidOperationException or
                                            System.ComponentModel.Win32Exception or
                                            IOException or
                                            UnauthorizedAccessException)
         {
-            _status.Text = $"Could not complete Plex sign-in: {exception.Message}";
+            await Dispatcher.UIThread.InvokeAsync(() => _status.Text = $"Could not complete Plex sign-in: {exception.Message}");
         }
         finally
         {
             _isSigningIn = false;
-            SetBusy(false);
+            await Dispatcher.UIThread.InvokeAsync(() => SetBusy(false));
         }
     }
 
@@ -257,45 +266,51 @@ internal sealed class PlexConnectionDialog : Window
         }
 
         cancellationToken = _operationCancellation.Token;
-        SetBusy(true, "Finding Plex servers and music libraries…");
+        await Dispatcher.UIThread.InvokeAsync(() => SetBusy(true, "Finding Plex servers and music libraries…"));
+        
         try
         {
             _client?.Dispose();
-            _sections.Clear();
-            _libraries.ItemsSource = null;
-            _loadButton.IsEnabled = false;
             var initialSettings = _savedSettings is null
                 ? new PlexServerSettings(new Uri("https://app.plex.tv"), string.Empty)
                 : _savedSettings with { LibrarySectionKey = string.Empty };
             var clientIdentifier = await GetClientIdentifierAsync(cancellationToken);
-            _client = new PlexClient(initialSettings, token, clientIdentifier);
-            _connectedToken = token;
-            _sections.AddRange(await _client.GetMusicLibrariesAsync(cancellationToken));
-            _libraries.ItemsSource = _sections.Select(section => $"{section.Title}  [{section.Key}]").ToArray();
-            _libraries.SelectedIndex = _sections.Count == 1 ? 0 : -1;
-            _loadButton.IsEnabled = _sections.Count > 0;
-            _status.Text = _sections.Count == 0
-                ? "Connected, but no music libraries were found on the available Plex servers."
-                : _sections.Count == 1
-                    ? "Music library found. Load it to browse tracks."
-                    : $"Found {_sections.Count} music libraries. Select one to continue.";
+            var client = new PlexClient(initialSettings, token, clientIdentifier);
+            var sections = await client.GetMusicLibrariesAsync(cancellationToken);
+            
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                _client = client;
+                _connectedToken = token;
+                _sections.Clear();
+                _sections.AddRange(sections);
+                _libraries.ItemsSource = _sections.Select(section => $"{section.Title}  [{section.Key}]").ToArray();
+                _libraries.SelectedIndex = _sections.Count == 1 ? 0 : -1;
+                _loadButton.IsEnabled = _sections.Count > 0;
+                _status.Text = _sections.Count == 0
+                    ? "Connected, but no music libraries were found on the available Plex servers."
+                    : _sections.Count == 1
+                        ? "Music library found. Load it to browse tracks."
+                        : $"Found {_sections.Count} music libraries. Select one to continue.";
+            });
         }
         catch (PlexAuthenticationException exception)
         {
             _connectedToken = null;
-            _status.Text = await ClearSavedTokenAsync(exception);
+            var message = await ClearSavedTokenAsync(exception);
+            await Dispatcher.UIThread.InvokeAsync(() => _status.Text = message);
         }
         catch (PlexConnectionException exception)
         {
-            _status.Text = exception.Message;
+            await Dispatcher.UIThread.InvokeAsync(() => _status.Text = exception.Message);
         }
         catch (OperationCanceledException)
         {
-            _status.Text = "Plex discovery was cancelled.";
+            await Dispatcher.UIThread.InvokeAsync(() => _status.Text = "Plex discovery was cancelled.");
         }
         finally
         {
-            SetBusy(false);
+            await Dispatcher.UIThread.InvokeAsync(() => SetBusy(false));
         }
     }
 
@@ -306,41 +321,47 @@ internal sealed class PlexConnectionDialog : Window
             _libraries.SelectedIndex >= _sections.Count ||
             string.IsNullOrWhiteSpace(_connectedToken))
         {
-            _status.Text = "Sign in to Plex and select a music library first.";
+            await Dispatcher.UIThread.InvokeAsync(() => _status.Text = "Sign in to Plex and select a music library first.");
             return;
         }
 
-        SetBusy(true, "Loading tracks…");
+        await Dispatcher.UIThread.InvokeAsync(() => SetBusy(true, "Loading tracks…"));
         var cancellationToken = _operationCancellation?.Token ?? CancellationToken.None;
+        var section = _sections[_libraries.SelectedIndex];
+        
         try
         {
-            var section = _sections[_libraries.SelectedIndex];
             var tracks = await _client.GetTracksAsync(section.Key, cancellationToken);
             var serverUrl = _client.ResolvedServerUri
                 ?? throw new PlexConnectionException("Plex did not resolve an accessible server.");
             var settings = new PlexServerSettings(serverUrl, section.Key);
-            var result = new PlexConnectionResult(settings, _connectedToken, _clientIdentifier!, tracks);
-            _status.Text = tracks.Count == 0
-                ? "The selected music library is empty."
-                : $"Loaded {tracks.Count} track(s) from {section.Title}.";
+            var result = new PlexConnectionResult(settings, _connectedToken!, _clientIdentifier!, tracks);
+            
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                _status.Text = tracks.Count == 0
+                    ? "The selected music library is empty."
+                    : $"Loaded {tracks.Count} track(s) from {section.Title}.";
+            });
             await CloseAnimatedAsync(result);
         }
         catch (PlexAuthenticationException exception)
         {
             _connectedToken = null;
-            _status.Text = await ClearSavedTokenAsync(exception);
+            var message = await ClearSavedTokenAsync(exception);
+            await Dispatcher.UIThread.InvokeAsync(() => _status.Text = message);
         }
         catch (PlexConnectionException exception)
         {
-            _status.Text = exception.Message;
+            await Dispatcher.UIThread.InvokeAsync(() => _status.Text = exception.Message);
         }
         catch (OperationCanceledException)
         {
-            _status.Text = "Loading the Plex library was cancelled.";
+            await Dispatcher.UIThread.InvokeAsync(() => _status.Text = "Loading the Plex library was cancelled.");
         }
         finally
         {
-            SetBusy(false);
+            await Dispatcher.UIThread.InvokeAsync(() => SetBusy(false));
         }
     }
 

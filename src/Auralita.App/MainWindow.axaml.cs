@@ -83,7 +83,7 @@ public partial class MainWindow : Window
         MacMediaSession.Enable(HandleMediaCommand, HandleMediaSeek);
         TrackList.ItemsSource = _visibleEntries;
         UpNextList.ItemsSource = _entries;
-        _playbackTimer.Interval = TimeSpan.FromMilliseconds(33);
+        _playbackTimer.Interval = TimeSpan.FromMilliseconds(160);
         _playbackTimer.Tick += OnPlaybackTimerTick;
         _filterTimer.Interval = TimeSpan.FromMilliseconds(100);
         _filterTimer.Tick += OnFilterTimerTick;
@@ -920,39 +920,36 @@ public partial class MainWindow : Window
         var duration = _audioPlayer.Duration;
         if (duration <= TimeSpan.Zero)
         {
-            _viewModel!.ElapsedTime = TimeSpan.Zero;
-            _viewModel!.Duration = TimeSpan.Zero;
-            if (!_viewModel.IsSeeking)
-            {
-                _viewModel.SeekFraction = 0;
-            }
-
+            // Batch updates to avoid multiple PropertyChanged notifications
+            _viewModel!.UpdatePlaybackProgressBatch(TimeSpan.Zero, TimeSpan.Zero, 0, false);
             return;
         }
 
         var position = _audioPlayer.CurrentTime;
-        _viewModel!.ElapsedTime = position;
-        _viewModel!.Duration = duration;
-        if (!_viewModel.IsSeeking)
-        {
-            _viewModel.SeekFraction = _viewModel.ProgressFraction;
-        }
+        var seekFraction = _viewModel!.IsSeeking ? _viewModel.SeekFraction : Math.Clamp(position.TotalSeconds / duration.TotalSeconds, 0, 1);
+        _viewModel.UpdatePlaybackProgressBatch(position, duration, seekFraction, true);
     }
 
     private void NavigatePrevious()
     {
-        if (_hasActiveTrack &&
-            (_audioPlayer.CurrentTime > TimeSpan.FromSeconds(3) || !_queue.CanSelectPrevious))
+        // If we're more than 3 seconds into the track, seek to start
+        if (_hasActiveTrack && _audioPlayer.CurrentTime > TimeSpan.FromSeconds(3))
         {
             OnSeekRequested(this, 0);
             return;
         }
 
+        // Otherwise, try to go to previous track
         var hadActiveTrack = _hasActiveTrack;
         var wasPaused = _isPaused;
         if (!_queue.TrySelectPrevious() ||
             _queue.Snapshot.CurrentEntryId is not { } previousEntryId)
         {
+            // No previous track available; if we have an active track, seek to start
+            if (_hasActiveTrack)
+            {
+                OnSeekRequested(this, 0);
+            }
             return;
         }
 
@@ -1013,14 +1010,39 @@ public partial class MainWindow : Window
     {
         var filterText = _viewModel!.FilterText.Trim();
         var sourceFilter = _viewModel.ActiveSourceFilter;
-        var filteredEntries = _entries
-            .Where(entry => TrackListFilter.Matches(entry, filterText, sourceFilter))
-            .ToArray();
+        
+        // Build filtered list without ToArray allocation
+        var filteredEntries = new List<QueueTrackViewModel>();
+        foreach (var entry in _entries)
+        {
+            if (TrackListFilter.Matches(entry, filterText, sourceFilter))
+            {
+                filteredEntries.Add(entry);
+            }
+        }
 
-        if (!_visibleEntries.SequenceEqual(filteredEntries))
+        // Incremental update: only replace if actually different
+        if (_visibleEntries.Count != filteredEntries.Count)
         {
             _visibleEntries.ReplaceAll(filteredEntries);
         }
+        else
+        {
+            var different = false;
+            for (int i = 0; i < _visibleEntries.Count; i++)
+            {
+                if (_visibleEntries[i] != filteredEntries[i])
+                {
+                    different = true;
+                    break;
+                }
+            }
+            if (different)
+            {
+                _visibleEntries.ReplaceAll(filteredEntries);
+            }
+        }
+        
         var selectedTrack = _viewModel.SelectedTrack;
         TrackList.SelectedItem = selectedTrack is not null &&
                                  filteredEntries.Contains(selectedTrack)
