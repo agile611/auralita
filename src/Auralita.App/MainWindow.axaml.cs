@@ -297,6 +297,16 @@ public partial class MainWindow : Window
                     ]
                 });
 
+            // Collect existing source URIs for deduplication
+            var existingSources = new HashSet<string>();
+            foreach (var entry in _queue.Snapshot.Entries)
+            {
+                if (entry.Track.Source is { } src)
+                {
+                    existingSources.Add(src.AbsoluteUri);
+                }
+            }
+
             var addedCount = 0;
             foreach (var file in files)
             {
@@ -308,15 +318,24 @@ public partial class MainWindow : Window
                 }
 
                 var fullPath = Path.GetFullPath(path);
+                var fileUri = new Uri(fullPath);
+                
+                // Skip if already in queue
+                if (existingSources.Contains(fileUri.AbsoluteUri))
+                {
+                    continue;
+                }
+
                 var title = Path.GetFileNameWithoutExtension(fullPath);
-                var track = new Track(title, "Unknown artist", new Uri(fullPath));
+                var track = new Track(title, "Unknown artist", fileUri);
                 _queue.Enqueue(track);
+                existingSources.Add(fileUri.AbsoluteUri);
                 addedCount++;
             }
 
             RefreshQueue();
             _viewModel!.StatusText = addedCount == 0
-                ? "No local audio files were added."
+                ? "No local audio files were added (duplicates skipped)."
                 : $"Added {addedCount} file(s). Select a track and press Play.";
         }
         catch (Exception exception) when (
@@ -945,10 +964,29 @@ public partial class MainWindow : Window
         if (!_queue.TrySelectPrevious() ||
             _queue.Snapshot.CurrentEntryId is not { } previousEntryId)
         {
-            // No previous track available; if we have an active track, seek to start
+            // No previous track available
+            // If repeat all is on and we have tracks, try to go to last track
+            if (_hasActiveTrack && _queue.RepeatMode == RepeatMode.All && _queue.Snapshot.Entries.Count > 0)
+            {
+                var lastEntryId = _queue.Snapshot.Entries[^1].Id;
+                if (_queue.TrySelect(lastEntryId))
+                {
+                    SelectQueueEntry(lastEntryId);
+                    if (_entryViewModels.TryGetValue(lastEntryId, out var lastEntry))
+                    {
+                        PlayTrack(lastEntry.Entry, wasPaused);
+                    }
+                    return;
+                }
+            }
+            // If we have an active track but no previous, seek to start
             if (_hasActiveTrack)
             {
                 OnSeekRequested(this, 0);
+            }
+            else
+            {
+                _viewModel!.StatusText = "No previous track available.";
             }
             return;
         }
@@ -967,6 +1005,23 @@ public partial class MainWindow : Window
         if (!_queue.TrySelectNext() ||
             _queue.Snapshot.CurrentEntryId is not { } nextEntryId)
         {
+            // No next track available - if repeat all is on and we have tracks, TrySelectNext should have looped
+            // If we're here, either queue is empty or repeat is off at end of queue
+            if (_hasActiveTrack && _queue.RepeatMode == RepeatMode.All && _queue.Snapshot.Entries.Count > 0)
+            {
+                // Try to select first track explicitly
+                var firstEntryId = _queue.Snapshot.Entries[0].Id;
+                if (_queue.TrySelect(firstEntryId))
+                {
+                    SelectQueueEntry(firstEntryId);
+                    if (_entryViewModels.TryGetValue(firstEntryId, out var firstEntry))
+                    {
+                        PlayTrack(firstEntry.Entry, wasPaused);
+                    }
+                    return;
+                }
+            }
+            _viewModel!.StatusText = "No next track available.";
             return;
         }
 
@@ -1063,7 +1118,53 @@ public partial class MainWindow : Window
 
     private void AddPlexTracks(IReadOnlyList<Track> tracks)
     {
-        _queue.EnqueueRange(tracks);
+        // Deduplicate by PlexRatingKey (for Plex tracks) or Source URI (for local tracks)
+        var existingRatingKeys = new HashSet<string>();
+        var existingSources = new HashSet<string>();
+        
+        foreach (var entry in _queue.Snapshot.Entries)
+        {
+            if (entry.Track.PlexRatingKey is { } rk)
+            {
+                existingRatingKeys.Add(rk);
+            }
+            if (entry.Track.Source is { } src)
+            {
+                existingSources.Add(src.AbsoluteUri);
+            }
+        }
+
+        var newTracks = new List<Track>();
+        foreach (var track in tracks)
+        {
+            bool isDuplicate = false;
+            if (track.PlexRatingKey is { } rk && existingRatingKeys.Contains(rk))
+            {
+                isDuplicate = true;
+            }
+            else if (track.Source is { } src && existingSources.Contains(src.AbsoluteUri))
+            {
+                isDuplicate = true;
+            }
+
+            if (!isDuplicate)
+            {
+                newTracks.Add(track);
+                if (track.PlexRatingKey is { } rk2)
+                {
+                    existingRatingKeys.Add(rk2);
+                }
+                if (track.Source is { } src2)
+                {
+                    existingSources.Add(src2.AbsoluteUri);
+                }
+            }
+        }
+
+        if (newTracks.Count > 0)
+        {
+            _queue.EnqueueRange(newTracks);
+        }
     }
 
     private void LoadArtwork(QueueTrackViewModel viewModel)

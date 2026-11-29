@@ -163,14 +163,15 @@ internal sealed class PlexConnectionDialog : Window
         _dialogSurface.Opacity = 1;
         if (!string.IsNullOrWhiteSpace(_savedToken))
         {
+            // Use fire-and-forget with proper exception handling
             _ = Task.Run(async () =>
             {
-                _operationCancellation?.Dispose();
-                _operationCancellation = new CancellationTokenSource();
-                var cancellationToken = _operationCancellation.Token;
-                await Dispatcher.UIThread.InvokeAsync(() => SetBusy(true, "Preparing Plex connection…"));
                 try
                 {
+                    _operationCancellation?.Dispose();
+                    _operationCancellation = new CancellationTokenSource();
+                    var cancellationToken = _operationCancellation.Token;
+                    await Dispatcher.UIThread.InvokeAsync(() => SetBusy(true, "Preparing Plex connection…"));
                     await GetClientIdentifierAsync(cancellationToken);
                     await FindLibrariesWithTokenAsync(_savedToken, cancellationToken);
                 }
@@ -184,6 +185,11 @@ internal sealed class PlexConnectionDialog : Window
                     InvalidOperationException)
                 {
                     await Dispatcher.UIThread.InvokeAsync(() => _status.Text = $"Could not prepare Plex connection: {exception.Message}");
+                }
+                catch (Exception ex)
+                {
+                    // Catch-all to prevent unobserved task exceptions
+                    await Dispatcher.UIThread.InvokeAsync(() => _status.Text = $"Unexpected error: {ex.Message}");
                 }
             });
         }
