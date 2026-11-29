@@ -13,7 +13,8 @@ media controls remain follow-on work.
 ## Requirements
 
 - macOS on Apple Silicon for the local build described below
-- .NET SDK `10.0.404` (pinned in `global.json`)
+- .NET SDK `10.0.404` is the project baseline; `global.json` permits stable SDK
+  roll-forward if it is not installed
 - Xcode Command Line Tools for NativeAOT publishing
 
 The SDK can be installed locally without changing the system installation:
