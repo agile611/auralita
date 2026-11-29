@@ -161,9 +161,10 @@ internal sealed class PlexConnectionDialog : Window
     private async void OnOpened(object? sender, EventArgs e)
     {
         _dialogSurface.Opacity = 1;
+        
         if (!string.IsNullOrWhiteSpace(_savedToken))
         {
-            // Use fire-and-forget with proper exception handling
+            // Auto-connect with saved token
             _ = Task.Run(async () =>
             {
                 try
@@ -188,7 +189,22 @@ internal sealed class PlexConnectionDialog : Window
                 }
                 catch (Exception ex)
                 {
-                    // Catch-all to prevent unobserved task exceptions
+                    await Dispatcher.UIThread.InvokeAsync(() => _status.Text = $"Unexpected error: {ex.Message}");
+                }
+            });
+        }
+        else
+        {
+            // No saved token - auto-start sign-in flow for better UX
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await Dispatcher.UIThread.InvokeAsync(() => SetBusy(true, "Requesting a secure Plex sign-in code…"));
+                    await SignInAsync();
+                }
+                catch (Exception ex)
+                {
                     await Dispatcher.UIThread.InvokeAsync(() => _status.Text = $"Unexpected error: {ex.Message}");
                 }
             });
@@ -214,10 +230,12 @@ internal sealed class PlexConnectionDialog : Window
             using var authenticationClient = new PlexAuthenticationClient(clientIdentifier);
             var pin = await authenticationClient.RequestPinAsync(cancellationToken);
             var authorizationUri = authenticationClient.CreateAuthorizationUri(pin);
-            using var browser = Process.Start(new ProcessStartInfo(authorizationUri.AbsoluteUri)
+            var processStartInfo = new ProcessStartInfo(authorizationUri.AbsoluteUri)
             {
                 UseShellExecute = true
-            }) ?? throw new InvalidOperationException("Could not open the Plex sign-in page.");
+            };
+            var browser = Process.Start(processStartInfo) ?? throw new InvalidOperationException("Could not open the Plex sign-in page.");
+            // Don't dispose the browser process immediately - let it run independently
             
             await Dispatcher.UIThread.InvokeAsync(() => SetBusy(true, "Approve Auralita in the Plex browser window…"));
             var token = await authenticationClient.PollForAuthenticationTokenAsync(
